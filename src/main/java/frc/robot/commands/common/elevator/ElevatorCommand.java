@@ -36,7 +36,6 @@ public class ElevatorCommand extends Command {
   public void execute() {
     double currentSpeed = speed.getAsDouble();
 
-//dont know what to replace RPMs with, meters? but its not in settings
 
     if (currentSpeed != 0) {
        targetHeight += currentSpeed * elevator.getSettings().maxVelocityInRPMs / 50;
