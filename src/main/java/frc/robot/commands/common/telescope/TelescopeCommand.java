@@ -8,13 +8,13 @@ import java.util.function.DoubleSupplier;
 
 public class TelescopeCommand extends Command {
   Telescope telescope;
-  DoubleSupplier length;
+  DoubleSupplier speed;
   double targetLength;
 
   /** Sets the length of the telescope in inches */
-  public TelescopeCommand(Telescope telescope, DoubleSupplier length) {
+  public TelescopeCommand(Telescope telescope, DoubleSupplier speed) {
     this.telescope = telescope;
-    this.length = length;
+    this.speed = speed;
     addRequirements((Subsystem) telescope);
   }
 
@@ -25,9 +25,9 @@ public class TelescopeCommand extends Command {
 
   @Override
   public void execute() {
-    double currentLength = length.getAsDouble();
-    if (currentLength != 0) {
-        targetLength += currentLength * telescope.getSettings().maxLengthInInches;
+    double currentSpeed = speed.getAsDouble();
+    if (currentSpeed != 0) {
+        targetLength += currentSpeed * telescope.getSettings().maxLengthInInches / 50;
         targetLength = MathUtil.clamp(targetLength, telescope.getSettings().minLengthInInches, telescope.getSettings().maxLengthInInches);
         telescope.setTargetLength(targetLength);
     }

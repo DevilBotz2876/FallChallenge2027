@@ -8,13 +8,13 @@ import java.util.function.DoubleSupplier;
 
 public class ElevatorCommand extends Command {
   Elevator elevator;
-  DoubleSupplier height;
+  DoubleSupplier speed;
   double targetHeight;
 
   /** Sets the height of the elevator in inches */
-  public ElevatorCommand(Elevator elevator, DoubleSupplier height) {
+  public ElevatorCommand(Elevator elevator, DoubleSupplier speed) {
     this.elevator = elevator;
-    this.height = height;
+    this.speed = speed;
     addRequirements((Subsystem) elevator);
   }
 
@@ -25,9 +25,9 @@ public class ElevatorCommand extends Command {
 
   @Override
   public void execute() {
-    double currentHeight = height.getAsDouble();
-    if (currentHeight != 0) {
-        targetHeight += currentHeight * elevator.getSettings().maxHeightInInches;
+    double currentSpeed = speed.getAsDouble();
+    if (currentSpeed != 0) {
+        targetHeight += currentSpeed * elevator.getSettings().maxHeightInInches / 50;
         targetHeight = MathUtil.clamp(targetHeight, elevator.getSettings().minHeightInInches, elevator.getSettings().maxHeightInInches);
         elevator.setTargetHeight(targetHeight);
     }

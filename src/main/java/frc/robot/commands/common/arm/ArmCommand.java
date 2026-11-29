@@ -27,7 +27,7 @@ public class ArmCommand extends Command {
   public void execute() {
     double currentSpeed = speed.getAsDouble();
     if (currentSpeed != 0) {
-        targetAngle += currentSpeed * arm.getSettings().maxAngleInDegrees;
+        targetAngle += currentSpeed * arm.getSettings().maxAngleInDegrees / 50;
         targetAngle = MathUtil.clamp(targetAngle, arm.getSettings().minAngleInDegrees, arm.getSettings().maxAngleInDegrees);
         arm.setTargetAngle(targetAngle);
     }
