@@ -18,6 +18,7 @@ import frc.robot.commands.common.flywheel.FlywheelToVelocity;
 import frc.robot.commands.common.motor.MotorPitCommand;
 import frc.robot.commands.common.motor.MotorRunVoltageCommand;
 import frc.robot.subsystems.implementations.drive.DriveSwerveCTRE;
+import frc.robot.subsystems.interfaces.Elevator;
 import frc.robot.subsystems.interfaces.Drive;
 import frc.robot.subsystems.interfaces.Flywheel;
 import frc.robot.subsystems.interfaces.Motor;
@@ -125,8 +126,177 @@ public class DriverControls {
 
   public static void setupMainController(
       Drive drive,
+      Elevator elevator,
       CommandXboxController controller,
       DriverControlsSettings settings) {
+
+    // Commands to stop subsystem
+    Command stopElevator = new MotorRunVoltageCommand((Motor) elevator, () -> 0.0);
+
+    // TODO create commands for elevator control
+
+    // Intake Commands
+    // Command intakeIn =
+    //     new ParallelCommandGroup(
+    //         new FlywheelToVelocity(intake, () -> settings.intakeRPM),
+    //         new FlywheelToVelocity(conveyor, () -> settings.conveyorLaunchRPM),
+    //         new MotorRunVoltageCommand(
+    //             (Motor) intakeArm, () -> settings.intakeArmWhileInakingVolts));
+
+    // Command intakeInDynamic =
+    //     new ParallelCommandGroup(
+    //         new FlywheelToVelocity(
+    //             intake,
+    //             () ->
+    //                 SmartDashboard.getNumber(
+    //                     ((SubsystemBase) intake).getName() + "/Commands/Set Speed",
+    //                     settings.intakeRPM)),
+    //         new FlywheelToVelocity(conveyor, () -> settings.conveyorLaunchRPM),
+    //         new MotorRunVoltageCommand(
+    //             (Motor) intakeArm, () -> settings.intakeArmWhileInakingVolts));
+
+
+    Command elevatorVoltageMinus =
+        new MotorRunVoltageCommand((Motor) elevator, () -> -1);
+    Command elevatorVoltagePlus =
+        new MotorRunVoltageCommand((Motor) elevator, () -> 1);
+
+    // binding
+
+    // control rumble during shift. Unclear if it works
+    // SmartDashboard.putBoolean("Controls/isHubActive", isHubActive());
+    // Trigger activeHubChanged = new Trigger(() ->
+    // SmartDashboard.getBoolean("Controls/isHubActive", false) != isHubActive());
+    // activeHubChanged.onTrue(new InstantCommand(() ->
+    // SmartDashboard.putBoolean("Controls/isHubActive", isHubActive()))).onTrue(new
+    // SequentialCommandGroup(new InstantCommand(() -> controller.setRumble(RumbleType.kBothRumble,
+    // 1)), new WaitCommand(2), new InstantCommand(() ->
+    // controller.setRumble(RumbleType.kBothRumble, 0))));
+
+    // shooting
+
+    // unclear if this works
+    // Trigger launchShooterRPMChanged =
+    //     new Trigger(
+    //         () ->
+    //             SmartDashboard.getNumber("Controls/launchShooterRPM", 0)
+    //                 != settings.shooterCurrentLaunchRPM);
+
+    // launchShooterRPMChanged.onTrue(
+    //     new InstantCommand(
+    //         () ->
+    //             settings.shooterCurrentLaunchRPM =
+    //                 SmartDashboard.getNumber("Controls/launchShooterRPM", 0)));
+
+    // launchShooterRPMChanged
+    //     .and(controller.rightTrigger())
+    //     .onTrue(
+    //         new InstantCommand(
+    //             () -> {
+    //               launchSequentialParallelSmartDashBoard.cancel();
+    //               launchSequentialParallelSmartDashBoard.schedule();
+    //             }));
+
+    // controller
+    //     .rightTrigger()
+    //     .whileTrue(new InstantCommand(() -> SmartDashboard.putBoolean("Controls/isShooting", true)))
+    //     .whileTrue(launchSequentialParallelSmartDashBoard)
+    //     .onFalse(stopShooter)
+    //     .onFalse(stopIndexer)
+    //     .onFalse(stopConveyor)
+    //     .onFalse(new InstantCommand(() -> SmartDashboard.putBoolean("Controls/isShooting", false)));
+
+    // set shooter speed
+    controller
+        .y()
+        .onTrue(
+            new InstantCommand(
+                () ->
+                    SmartDashboard.putNumber(
+                        "Controls/launchShooterRPM", settings.shooterOutpostLaunchRPM)));
+
+    controller
+        .x()
+        .onTrue(
+            new InstantCommand(
+                () ->
+                    SmartDashboard.putNumber(
+                        "Controls/launchShooterRPM", settings.shooterTrenchLaunchRPM)));
+
+    // controller
+    //     .a()
+    //     .onTrue(
+    //         new InstantCommand(
+    //             () ->
+    //                 SmartDashboard.putNumber(
+    //                     "Controls/launchShooterRPM", settings.shooterAgainstHubLaunchRPM)));
+
+    // // intake uncomment once intake RPM is set.
+    // controller
+    //     .leftTrigger()
+    //     .whileTrue(intakeIn)
+    //     .onFalse(stopIntake)
+    //     .onFalse(stopConveyor)
+    //     .onFalse(stopIntakeArm);
+
+    // comment once intake RPM is set.
+    // controller
+    //     .leftTrigger()
+    //     .whileTrue(intakeInDynamic)
+    //     .onFalse(stopIntake)
+    //     .onFalse(stopConveyor)
+    //     .onFalse(stopIntakeArm);
+
+    // controller.leftBumper().whileTrue(intakeOut).onFalse(stopIntake).onFalse(stopConveyor);
+
+    // // deployer
+    // controller.pov(90).whileTrue(DeployerVoltagePlus).onFalse(stopIntakeArm);
+    // controller.pov(270).whileTrue(DeployerVoltageMinus).onFalse(stopIntakeArm);
+
+    SmartDashboard.putNumber("Controls/intakeDriveSpeed", settings.intakeDriveSpeed);
+    Trigger intakeDriveSpeedchange =
+        new Trigger(
+            () ->
+                SmartDashboard.getNumber("Controls/intakeDriveSpeed", settings.intakeDriveSpeed)
+                    != settings.intakeDriveSpeed);
+    intakeDriveSpeedchange.onTrue(
+        new InstantCommand(
+            () ->
+                settings.intakeDriveSpeed =
+                    SmartDashboard.getNumber(
+                        "Controls/intakeDriveSpeed", settings.intakeDriveSpeed)));
+    Command driveForintakeCommand =
+        new DriveCommand(
+            drive,
+            () ->
+                MathUtil.applyDeadband(
+                        -controller.getLeftY() * (drive.isFieldOrientedDrive() ? 1 : -1), 0.05)
+                    * settings.intakeDriveSpeed,
+            () ->
+                MathUtil.applyDeadband(
+                        -controller.getLeftX() * (drive.isFieldOrientedDrive() ? 1 : -1), 0.05)
+                    * settings.intakeDriveSpeed,
+            () ->
+                MathUtil.applyDeadband(-controller.getRightX(), 0.05) * settings.intakeDriveSpeed);
+    controller
+        .leftTrigger()
+        .onTrue(
+            driveForintakeCommand.until(() -> controller.leftTrigger().negate().getAsBoolean()));
+
+    controller
+        .a()
+        .onTrue(
+            new InstantCommand(
+                () -> {
+                  ((DriveSwerveCTRE) drive).setDriveSpeedFactor(1);
+                }));
+    controller
+        .b()
+        .onTrue(
+            new InstantCommand(
+                () -> {
+                  ((DriveSwerveCTRE) drive).setDriveSpeedFactor(.5);
+                }));
 
     Field2d field = new Field2d();
     field.setRobotPose(drive.getPose());
@@ -181,6 +351,12 @@ public class DriverControls {
     setupMotorSmartDashboardControl(flywheelSubsystem, (Motor) flywheel);
     setupSmartDashboardVoltageControl(flywheelSubsystem, (Motor) flywheel);
     setupSmartDashboardSpeedControl(flywheelSubsystem, flywheel);
+  }
+
+  public static void setupElevatorSmartDashboardControl(Elevator elevator) {
+    SubsystemBase elevatorSubsystem = (SubsystemBase) elevator;
+    setupMotorSmartDashboardControl(elevatorSubsystem, (Motor) elevator);
+    setupSmartDashboardVoltageControl(elevatorSubsystem, (Motor) elevator);
   }
 
   private static void setupMotorSmartDashboardControl(SubsystemBase motorSubsystem, Motor motor) {
