@@ -130,50 +130,12 @@ public class DriverControls {
       CommandXboxController controller,
       DriverControlsSettings settings) {
 
-    // Commands to stop subsystem
     Command stopElevator = new MotorRunVoltageCommand((Motor) elevator, () -> 0.0);
+    Command elevatorVoltageMinus = new MotorRunVoltageCommand((Motor) elevator, () -> -1.0);
+    Command elevatorVoltagePlus = new MotorRunVoltageCommand((Motor) elevator, () -> 1.0);
 
-    // TODO create commands for elevator control
-
-    // Intake Commands
-    // Command intakeIn =
-    //     new ParallelCommandGroup(
-    //         new FlywheelToVelocity(intake, () -> settings.intakeRPM),
-    //         new FlywheelToVelocity(conveyor, () -> settings.conveyorLaunchRPM),
-    //         new MotorRunVoltageCommand(
-    //             (Motor) intakeArm, () -> settings.intakeArmWhileInakingVolts));
-
-    // Command intakeInDynamic =
-    //     new ParallelCommandGroup(
-    //         new FlywheelToVelocity(
-    //             intake,
-    //             () ->
-    //                 SmartDashboard.getNumber(
-    //                     ((SubsystemBase) intake).getName() + "/Commands/Set Speed",
-    //                     settings.intakeRPM)),
-    //         new FlywheelToVelocity(conveyor, () -> settings.conveyorLaunchRPM),
-    //         new MotorRunVoltageCommand(
-    //             (Motor) intakeArm, () -> settings.intakeArmWhileInakingVolts));
-
-
-    Command elevatorVoltageMinus =
-        new MotorRunVoltageCommand((Motor) elevator, () -> -1);
-    Command elevatorVoltagePlus =
-        new MotorRunVoltageCommand((Motor) elevator, () -> 1);
-
-    // binding
-
-    // control rumble during shift. Unclear if it works
-    // SmartDashboard.putBoolean("Controls/isHubActive", isHubActive());
-    // Trigger activeHubChanged = new Trigger(() ->
-    // SmartDashboard.getBoolean("Controls/isHubActive", false) != isHubActive());
-    // activeHubChanged.onTrue(new InstantCommand(() ->
-    // SmartDashboard.putBoolean("Controls/isHubActive", isHubActive()))).onTrue(new
-    // SequentialCommandGroup(new InstantCommand(() -> controller.setRumble(RumbleType.kBothRumble,
-    // 1)), new WaitCommand(2), new InstantCommand(() ->
-    // controller.setRumble(RumbleType.kBothRumble, 0))));
-
-    // shooting
+    controller.pov(90).whileTrue(elevatorVoltagePlus).onFalse(stopElevator);
+    controller.pov(270).whileTrue(elevatorVoltageMinus).onFalse(stopElevator);
 
     // unclear if this works
     // Trigger launchShooterRPMChanged =
@@ -197,91 +159,53 @@ public class DriverControls {
     //               launchSequentialParallelSmartDashBoard.schedule();
     //             }));
 
-    // controller
-    //     .rightTrigger()
-    //     .whileTrue(new InstantCommand(() -> SmartDashboard.putBoolean("Controls/isShooting", true)))
-    //     .whileTrue(launchSequentialParallelSmartDashBoard)
-    //     .onFalse(stopShooter)
-    //     .onFalse(stopIndexer)
-    //     .onFalse(stopConveyor)
-    //     .onFalse(new InstantCommand(() -> SmartDashboard.putBoolean("Controls/isShooting", false)));
-
     // set shooter speed
-    controller
-        .y()
-        .onTrue(
-            new InstantCommand(
-                () ->
-                    SmartDashboard.putNumber(
-                        "Controls/launchShooterRPM", settings.shooterOutpostLaunchRPM)));
-
-    controller
-        .x()
-        .onTrue(
-            new InstantCommand(
-                () ->
-                    SmartDashboard.putNumber(
-                        "Controls/launchShooterRPM", settings.shooterTrenchLaunchRPM)));
-
     // controller
-    //     .a()
+    //     .y()
     //     .onTrue(
     //         new InstantCommand(
     //             () ->
     //                 SmartDashboard.putNumber(
-    //                     "Controls/launchShooterRPM", settings.shooterAgainstHubLaunchRPM)));
+    //                     "Controls/launchShooterRPM", settings.shooterOutpostLaunchRPM)));
 
-    // // intake uncomment once intake RPM is set.
+    // controller
+    //     .x()
+    //     .onTrue(
+    //         new InstantCommand(
+    //             () ->
+    //                 SmartDashboard.putNumber(
+    //                     "Controls/launchShooterRPM", settings.shooterTrenchLaunchRPM)));
+
+
+    // SmartDashboard.putNumber("Controls/intakeDriveSpeed", settings.intakeDriveSpeed);
+    // Trigger intakeDriveSpeedchange =
+    //     new Trigger(
+    //         () ->
+    //             SmartDashboard.getNumber("Controls/intakeDriveSpeed", settings.intakeDriveSpeed)
+    //                 != settings.intakeDriveSpeed);
+    // intakeDriveSpeedchange.onTrue(
+    //     new InstantCommand(
+    //         () ->
+    //             settings.intakeDriveSpeed =
+    //                 SmartDashboard.getNumber(
+    //                     "Controls/intakeDriveSpeed", settings.intakeDriveSpeed)));
+    // Command driveForintakeCommand =
+    //     new DriveCommand(
+    //         drive,
+    //         () ->
+    //             MathUtil.applyDeadband(
+    //                     -controller.getLeftY() * (drive.isFieldOrientedDrive() ? 1 : -1), 0.05)
+    //                 * settings.intakeDriveSpeed,
+    //         () ->
+    //             MathUtil.applyDeadband(
+    //                     -controller.getLeftX() * (drive.isFieldOrientedDrive() ? 1 : -1), 0.05)
+    //                 * settings.intakeDriveSpeed,
+    //         () ->
+    //             MathUtil.applyDeadband(-controller.getRightX(), 0.05) * settings.intakeDriveSpeed);
     // controller
     //     .leftTrigger()
-    //     .whileTrue(intakeIn)
-    //     .onFalse(stopIntake)
-    //     .onFalse(stopConveyor)
-    //     .onFalse(stopIntakeArm);
-
-    // comment once intake RPM is set.
-    // controller
-    //     .leftTrigger()
-    //     .whileTrue(intakeInDynamic)
-    //     .onFalse(stopIntake)
-    //     .onFalse(stopConveyor)
-    //     .onFalse(stopIntakeArm);
-
-    // controller.leftBumper().whileTrue(intakeOut).onFalse(stopIntake).onFalse(stopConveyor);
-
-    // // deployer
-    // controller.pov(90).whileTrue(DeployerVoltagePlus).onFalse(stopIntakeArm);
-    // controller.pov(270).whileTrue(DeployerVoltageMinus).onFalse(stopIntakeArm);
-
-    SmartDashboard.putNumber("Controls/intakeDriveSpeed", settings.intakeDriveSpeed);
-    Trigger intakeDriveSpeedchange =
-        new Trigger(
-            () ->
-                SmartDashboard.getNumber("Controls/intakeDriveSpeed", settings.intakeDriveSpeed)
-                    != settings.intakeDriveSpeed);
-    intakeDriveSpeedchange.onTrue(
-        new InstantCommand(
-            () ->
-                settings.intakeDriveSpeed =
-                    SmartDashboard.getNumber(
-                        "Controls/intakeDriveSpeed", settings.intakeDriveSpeed)));
-    Command driveForintakeCommand =
-        new DriveCommand(
-            drive,
-            () ->
-                MathUtil.applyDeadband(
-                        -controller.getLeftY() * (drive.isFieldOrientedDrive() ? 1 : -1), 0.05)
-                    * settings.intakeDriveSpeed,
-            () ->
-                MathUtil.applyDeadband(
-                        -controller.getLeftX() * (drive.isFieldOrientedDrive() ? 1 : -1), 0.05)
-                    * settings.intakeDriveSpeed,
-            () ->
-                MathUtil.applyDeadband(-controller.getRightX(), 0.05) * settings.intakeDriveSpeed);
-    controller
-        .leftTrigger()
-        .onTrue(
-            driveForintakeCommand.until(() -> controller.leftTrigger().negate().getAsBoolean()));
+    //     .onTrue(
+    //         driveForintakeCommand.until(() -> controller.leftTrigger().negate().getAsBoolean()));
 
     controller
         .a()
@@ -333,13 +257,6 @@ public class DriverControls {
                 () -> {
                   ((DriveSwerveCTRE) drive).setDriveSpeedFactor(.75);
                 }));
-  }
-
-  public static void setupAssistController(
-      Drive drive,
-      CommandXboxController controller,
-      DriverControlsSettings settings) {
-
   }
 
   public static void setupPitControls() {
@@ -440,68 +357,5 @@ public class DriverControls {
     SmartDashboard.putData(
         flywheelSubsystem.getName() + "/Commands/Run at x RPMs/Run 6000 RPM",
         new FlywheelToVelocity(flywheel, () -> 6000.0));
-  }
-
-  // Taken the game specific message page on the wpilib docs
-  public static boolean isHubActive() {
-    Optional<Alliance> alliance = DriverStation.getAlliance();
-    // If we have no alliance, we cannot be enabled, therefore no hub.
-    if (alliance.isEmpty()) {
-      return false;
-    }
-    // Hub is always enabled in autonomous.
-    if (DriverStation.isAutonomousEnabled()) {
-      return true;
-    }
-    // At this point, if we're not teleop enabled, there is no hub.
-    if (!DriverStation.isTeleopEnabled()) {
-      return false;
-    }
-
-    // We're teleop enabled, compute.
-    double matchTime = DriverStation.getMatchTime();
-    String gameData = DriverStation.getGameSpecificMessage();
-    // If we have no game data, we cannot compute, assume hub is active, as its
-    // likely early in
-    // teleop.
-    if (gameData.isEmpty()) {
-      return true;
-    }
-    boolean redInactiveFirst = false;
-    switch (gameData.charAt(0)) {
-      case 'R' -> redInactiveFirst = true;
-      case 'B' -> redInactiveFirst = false;
-      default -> {
-        // If we have invalid game data, assume hub is active.
-        return true;
-      }
-    }
-
-    // Shift was is active for blue if red won auto, or red if blue won auto.
-    boolean shift1Active =
-        switch (alliance.get()) {
-          case Red -> !redInactiveFirst;
-          case Blue -> redInactiveFirst;
-        };
-
-    if (matchTime > 130) {
-      // Transition shift, hub is active.
-      return true;
-    } else if (matchTime > 105) {
-      // Shift 1
-      return shift1Active;
-    } else if (matchTime > 80) {
-      // Shift 2
-      return !shift1Active;
-    } else if (matchTime > 55) {
-      // Shift 3
-      return shift1Active;
-    } else if (matchTime > 30) {
-      // Shift 4
-      return !shift1Active;
-    } else {
-      // End game, hub always active.
-      return true;
-    }
   }
 }
