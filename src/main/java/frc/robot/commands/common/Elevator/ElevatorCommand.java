@@ -1,4 +1,4 @@
-package frc.robot.commands.Elevator;
+package frc.robot.commands.common.Elevator;
 
 import java.util.function.DoubleSupplier;
 
@@ -7,7 +7,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Subsystem;
 import frc.robot.subsystems.interfaces.Elevator;
 
-class ElevatorCommand extends Command{
+public class ElevatorCommand extends Command{
     public Elevator elevator;
     public DoubleSupplier speed;
     public double TargetHeight;

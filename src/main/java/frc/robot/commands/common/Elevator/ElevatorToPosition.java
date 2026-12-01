@@ -1,4 +1,4 @@
-package frc.robot.commands.Elevator;
+package frc.robot.commands.common.Elevator;
 
 import java.util.function.DoubleSupplier;
 
