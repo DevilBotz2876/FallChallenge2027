@@ -9,7 +9,7 @@ import java.util.function.DoubleSupplier;
 
 public class TelescopeCommand extends Command {
     Telescope telescope;
-    double targetLenght;
+    double targetLength;
     DoubleSupplier length;
 
     public TelescopeCommand(Telescope telescope, DoubleSupplier length) {
@@ -29,7 +29,7 @@ public void execute(){
     double currentLength = length.getAsDouble();
     if(currentLength != 0) {
         targetLength += currentLength * telescope.getSettings().maxLength;
-        targetLength = MathUtil.clamp(targetPosition, minLength, maxLength);
+        targetLength = MathUtil.clamp(targetLength, telescope.getSettings().minLength, telescope.getSettings().maxLength);
         telescope.setTargetLength(targetLength);
     }
 }

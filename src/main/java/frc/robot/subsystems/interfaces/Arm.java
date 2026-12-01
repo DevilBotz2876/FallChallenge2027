@@ -75,5 +75,5 @@ public double getCurrentVelocity();
    * @return the desired target position in radians
    */
 
-public SimpleMotorSettings getSettings();
+public ArmSettings getSettings();
 }

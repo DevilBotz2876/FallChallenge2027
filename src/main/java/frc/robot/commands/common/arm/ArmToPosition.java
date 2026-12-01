@@ -14,7 +14,7 @@ public class ArmToPosition extends Command{
 
     public ArmToPosition(Arm arm, DoubleSupplier positionDeg) {
         this.arm = arm;
-        this.positionDeg = positionDeg
+        this.positionDeg = positionDeg;
 
         addRequirements((Subsystem) arm);
     }

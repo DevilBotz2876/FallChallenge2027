@@ -29,9 +29,8 @@ public class ElevatorCommand extends Command {
     double currentHeight = height.getAsDouble();
     if (currentHeight != 0) {
         targetHeight += currentHeight * elevator.getSettings().maxHeight;
-        targetHeight = MathUtil.clamp(targetHeight, minHeight, maxHeight);
+        targetHeight = MathUtil.clamp(targetHeight, elevator.getSettings().minHeight, elevator.getSettings().maxHeight);
         elevator.setTargetHeight(targetHeight);
     }
   }
-}
 }

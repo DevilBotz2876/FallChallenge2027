@@ -5,11 +5,12 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 
-public interface Elevator{
-    public static class ElevatorSettings{
-        double minLength = 0;
-        double maxLength = 1; //dont know the max length
-        double setpointPositionTolerance = 0.1 //dont know the position tolerance
+
+public interface Telescope{
+    public static class TelescopeSettings{
+        public double minLength = 0;
+        public double maxLength = 1; //dont know the max length
+        public double setpointPositionTolerance = 0.1; //dont know the position tolerance
 
     // feedforward is in *radian* units
     public SimpleMotorFeedforward feedforward =
@@ -69,6 +70,5 @@ public double getCurrentVelocity();
    * @return the desired target position in radians
    */
 
-public SimpleMotorSettings getSettings();
-}
+public TelescopeSettings getSettings();
 }
