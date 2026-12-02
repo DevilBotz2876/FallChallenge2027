@@ -20,8 +20,8 @@ public class ElevatorMotorSubsystem extends MotorSubsystem implements Elevator {
   private double targetHeightRad = 0;
 
   /* 2D Simulation */
-  // private final Mechanism2d mech2d;
-  // private final MechanismLigament2d elevatorSegment;
+  private final Mechanism2d mech2d;
+  private final MechanismLigament2d elevatorSegment;
 
   private TrapezoidProfile.Constraints motionProfileConstraintsMeters = new Constraints(0, 0);
 
@@ -35,31 +35,31 @@ public class ElevatorMotorSubsystem extends MotorSubsystem implements Elevator {
             settings.maxVelocityInMetersPerSecond,
             settings.maxAccelerationInMetersPerSecondSquared));
 
-    // double sim2dSize = settings.maxHeightInMeters * 64;
-    // mech2d = new Mechanism2d(sim2dSize, sim2dSize);
+    double sim2dSize = settings.maxHeightInMeters * 64;
+    mech2d = new Mechanism2d(sim2dSize, sim2dSize);
 
-    // MechanismRoot2d elevatorBaseRoot = mech2d.getRoot(getName() + "Base Root", sim2dSize / 2, 0);
+    MechanismRoot2d elevatorBaseRoot = mech2d.getRoot(getName() + "Base Root", sim2dSize / 2, 0);
 
-    // elevatorBaseRoot.append(
-    //     new MechanismLigament2d(
-    //         getName() + "Base",
-    //         Math.max(2, settings.minHeightInMeters * 64),
-    //         90,
-    //         sim2dSize / 4,
-    //         new Color8Bit(Color.kOrange)));
+    elevatorBaseRoot.append(
+        new MechanismLigament2d(
+            getName() + "Base",
+            Math.max(2, settings.minHeightInMeters * 64),
+            90,
+            sim2dSize / 4,
+            new Color8Bit(Color.kOrange)));
 
-    // MechanismRoot2d elevatorSegmentRoot =
-    //     mech2d.getRoot(getName() + "Segment Root", sim2dSize / 2, settings.minHeightInMeters * 64);
-    // elevatorSegment =
-    //     elevatorSegmentRoot.append(
-    //         new MechanismLigament2d(
-    //             getName() + "Segment 0",
-    //             Math.max(2, settings.minHeightInMeters * 64),
-    //             90,
-    //             sim2dSize / 8,
-    //             settings.color));
+    MechanismRoot2d elevatorSegmentRoot =
+        mech2d.getRoot(getName() + "Segment Root", sim2dSize / 2, settings.minHeightInMeters * 64);
+    elevatorSegment =
+        elevatorSegmentRoot.append(
+            new MechanismLigament2d(
+                getName() + "Segment 0",
+                Math.max(2, settings.minHeightInMeters * 64),
+                90,
+                sim2dSize / 8,
+                settings.color));
 
-    // SmartDashboard.putData(getName() + "/2D Simulation", mech2d);
+    SmartDashboard.putData(getName() + "/2D Simulation", mech2d);
   }
 
   @Override

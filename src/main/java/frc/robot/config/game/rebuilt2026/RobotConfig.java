@@ -22,6 +22,7 @@ import frc.robot.Robot;
 import frc.robot.commands.driveAssist.AssistiveInformationCommand;
 import frc.robot.config.game.rebuilt2026.tunerConstants.TunerConstants;
 import frc.robot.io.implementations.motor.MotorIOBase.MotorIOBaseSettings;
+import frc.robot.io.implementations.motor.MotorIOElevatorStub;
 import frc.robot.io.implementations.motor.MotorIOFlywheelStub;
 import frc.robot.io.implementations.motor.MotorIOSparkMax;
 import frc.robot.io.implementations.motor.MotorIOSparkMax.SparkMaxSettings;
@@ -314,7 +315,6 @@ public class RobotConfig {
 
     switch (robotProperties.getProperty(name + ".motor.motorController")) {
       case "talonFX":
-      default:
         TalonFxSettings talonSettings = TalonFxSettings.getSettings(robotProperties, name);
         return new ElevatorMotorSubsystem(
             new MotorIOTalonFx(IOSettings, talonSettings), name, elevatorSettings);
@@ -324,10 +324,10 @@ public class RobotConfig {
         return new ElevatorMotorSubsystem(
             new MotorIOSparkMax(IOSettings, sparkMaxSettings), name, elevatorSettings);
 
-    //   case "sim":
-    //   default:
-    //     return new ElevatorMotorSubsystem(
-    //         new MotorIOElevatorStub(IOSettings, elevatorSettings), name, elevatorSettings);
+      case "sim":
+      default:
+        return new ElevatorMotorSubsystem(
+            new MotorIOElevatorStub(IOSettings, elevatorSettings), name, elevatorSettings);
     }
   }
 
