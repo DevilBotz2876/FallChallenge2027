@@ -2,7 +2,8 @@ package frc.robot.subsystems.controls.elevator;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import frc.robot.commands.common.flywheel.ElevatorCommand;
+import frc.robot.commands.common.elevator.ElevatorCommand;
+import frc.robot.commands.common.elevator.ElevatorToPosition;
 import frc.robot.subsystems.interfaces.Elevator;
 
 public class ElevatorControls {
@@ -21,8 +22,9 @@ public class ElevatorControls {
               }
               return 0.0;
             }
-         ))
+         )
+         );
 
-        Command goTo1m = new ElevatorToPosition(elevator, ()->1); //lwk not sure if this is right
+        Command goTo1m = new ElevatorToPosition(motor, ()->1); //lwk not sure if this is right
     }
 }
