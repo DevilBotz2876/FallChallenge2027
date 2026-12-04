@@ -1,55 +1,76 @@
 package frc.robot.subsystems.interfaces;
 
-public interface Elevator {
-public static class ElevatorSettings {
-    public double minHeight;
-    public double maxHeight;
-    public double setpointPositionTolerance;
-    public double SimpleMotorFeedforward;
+import edu.wpi.first.math.controller.ElevatorFeedforward;
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.wpilibj.util.Color;
+import edu.wpi.first.wpilibj.util.Color8Bit;
 
-     // Sim stuff goes here 
-  } 
+public interface Elevator {
+  public static class ElevatorSettings {
+    public double minHeightInMeters = 0.0;
+    public double maxHeightInMeters = 1.0;
+    public double startingHeightInMeters = 0.0;
+
+    public double maxVelocityInMetersPerSecond = 0.3;
+    public double maxAccelerationInMetersPerSecondSquared = 0.3;
+
+    public double targetHeightToleranceInMeters = 0.01;
+
+    // feedforward is in *meter* units
+    public ElevatorFeedforward feedforward =
+        new ElevatorFeedforward(
+            0, 0, 0); // These feedforward values assume the native Motor units of *radians*.
+
+    // 2D Graphic Params
+    public Color8Bit color = new Color8Bit(Color.kWhite);
+
+    // Elevator Simulation Settings
+    public DCMotor motor = DCMotor.getNEO(1);
+    public boolean simulateGravity = true;
+    public double carriageMassKg =
+        1.0; // The weight of the moveable portion of the elevator mechanism
+  }
 
   /**
-   * Returns the current height of the elevator
+   * Returns the current elevator height
    *
-   * @return the current height of the elevator
+   * @return the current elevator height in meters
    */
-    public double getCurrentHeight();
+  public double getCurrentHeight();
 
-    /**
-     * Sets the target height for the elevator
-     *
-     * @param height the target height
-     */
-    public void setTargetHeight(double height);
+  /**
+   * Returns the desired elevator height
+   *
+   * @return the desired target height in meters
+   */
+  public double getTargetHeight();
 
-    /**
-     * Returns the target height for the elevator
-     *
-     * @return the target height
-     */
-    public double getTargetHeight();
+  /**
+   * Sets the desired target elevator height
+   *
+   * @param meters the desired target height in meters
+   */
+  public void setTargetHeight(double meters);
 
-    /**
-     * Checks if the elevator is at its target height
-     *
-     * @return true if the elevator is at its target height, false otherwise
-     */
+  /**
+   * @return true if elevator height is at (or greater than) the max limit
+   */
+  public boolean isAtMaxLimit();
 
-    public boolean isAtSetpoint();
+  /**
+   * @return true if elevator height is at (or less than) the min limit
+   */
+  public boolean isAtMinLimit();
 
-    /**
-     * Returns the current velocity of the elevator
-     *
-     * @return the current velocity of the elevator
-     */
-    public double getCurrentVelocity();
+  /**
+   * @return true if the current elevator height is at the desired target height
+   */
+  public boolean isAtSetpoint();
 
-    /**
-     * Returns the elevator settings
-     *
-     * @return the current elevator settings
-     */
-    public ElevatorSettings getSettings();
+  /**
+   * Returns the elevator settings
+   *
+   * @return the current elevator settings
+   */
+  public ElevatorSettings getSettings();
 }
