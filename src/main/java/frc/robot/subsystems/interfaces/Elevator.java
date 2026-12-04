@@ -1,73 +1,76 @@
 package frc.robot.subsystems.interfaces;
 
-import edu.wpi.first.math.controller.SimpleMotorFeedforward;
+import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 
-public interface Elevator{
-    public static class ElevatorSettings{
-        public double minHeight = 0;
-        public double maxHeight = 1; //dont know the max height
-        public double setpointPositionTolerance = 0.1; //dont know the position tolerance
+public interface Elevator {
+  public static class ElevatorSettings {
+    public double minHeightInMeters = 0.0;
+    public double maxHeightInMeters = 1.0;
+    public double startingHeightInMeters = 0.0;
 
-    // feedforward is in *radian* units
-    public SimpleMotorFeedforward feedforward =
-        new SimpleMotorFeedforward(
+    public double maxVelocityInMetersPerSecond = 0.3;
+    public double maxAccelerationInMetersPerSecondSquared = 0.3;
+
+    public double targetHeightToleranceInMeters = 0.01;
+
+    // feedforward is in *meter* units
+    public ElevatorFeedforward feedforward =
+        new ElevatorFeedforward(
             0, 0, 0); // These feedforward values assume the native Motor units of *radians*.
 
     // 2D Graphic Params
     public Color8Bit color = new Color8Bit(Color.kWhite);
 
-    // Flywheel Simulation Settings
+    // Elevator Simulation Settings
     public DCMotor motor = DCMotor.getNEO(1);
-    public double moiKgMetersSquared = 0.025; // The moment of inertia of the winch
+    public boolean simulateGravity = true;
+    public double carriageMassKg =
+        1.0; // The weight of the moveable portion of the elevator mechanism
   }
-/**
-   * Returns the current winch position
-   *
-   * @return the current winch position in radians
-   */  
-
-public double getCurrentHeight();
-/**
-   * Returns the desired winch position
-   *
-   * @return the desired target position in radians
-   */
 
   /**
-   * Sets the desired target winch position
+   * Returns the current elevator height
    *
-   * @param height the desired target position in radians
+   * @return the current elevator height in meters
    */
-public void setTargetHeight(double height);
-/**
-   * Returns the desired winch position
-   *
-   * @return the desired target position in radians
-   */
+  public double getCurrentHeight();
 
-public double getTargetHeight();
-/**
-   * Returns the desired winch position
+  /**
+   * Returns the desired elevator height
    *
-   * @return the desired target position in radians
+   * @return the desired target height in meters
    */
+  public double getTargetHeight();
 
-public boolean isAtSetpoint();
-/**
-   * Returns the desired winch position
+  /**
+   * Sets the desired target elevator height
    *
-   * @return the desired target position in radians
+   * @param meters the desired target height in meters
    */
+  public void setTargetHeight(double meters);
 
-public double getCurrentVelocity();
-/**
-   * Returns the desired winch position
+  /**
+   * @return true if elevator height is at (or greater than) the max limit
+   */
+  public boolean isAtMaxLimit();
+
+  /**
+   * @return true if elevator height is at (or less than) the min limit
+   */
+  public boolean isAtMinLimit();
+
+  /**
+   * @return true if the current elevator height is at the desired target height
+   */
+  public boolean isAtSetpoint();
+
+  /**
+   * Returns the elevator settings
    *
-   * @return the desired target position in radians
+   * @return the current elevator settings
    */
-
-public ElevatorSettings getSettings();
+  public ElevatorSettings getSettings();
 }

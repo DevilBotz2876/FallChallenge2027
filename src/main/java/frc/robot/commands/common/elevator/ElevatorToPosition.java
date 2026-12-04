@@ -1,37 +1,52 @@
 package frc.robot.commands.common.elevator;
 
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Subsystem;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants;
 import frc.robot.subsystems.interfaces.Elevator;
-import frc.robot.subsystems.interfaces.Motor;
 import java.util.function.DoubleSupplier;
 
 public class ElevatorToPosition extends Command {
-    double targetPosition;
-    Elevator elevator;
-    DoubleSupplier positionInches;
+  Elevator elevator;
+  DoubleSupplier positionDegrees;
+  double targetPositionMeters;
 
-    public ElevatorToPosition(Elevator elevator, DoubleSupplier positionInches) {
-        this.elevator = elevator;
-        this.positionInches = positionInches;
+  /** Sets position of a elevator in meters. */
+  public ElevatorToPosition(Elevator elevator, DoubleSupplier positionMeters) {
+    this.elevator = elevator;
+    this.positionDegrees = positionMeters;
 
-        addRequirements((Subsystem) elevator);
-    }
-
-@Override
-public void initialize() {
-    targetPosition = positionInches.getAsDouble();
-    elevator.setTargetHeight(targetPosition);
+    addRequirements((SubsystemBase) elevator);
   }
 
-@Override
-public void execute() {
-        // do nothing
+  @Override
+  public void initialize() {
+    targetPositionMeters = positionDegrees.getAsDouble();
+
+    if (Constants.debugCommands) {
+      System.out.println(
+          "START: " + this.getClass().getSimpleName() + " position: " + targetPositionMeters);
     }
-  
-@Override
-public boolean isFinished() {
+
+    elevator.setTargetHeight(targetPositionMeters);
+  }
+
+  @Override
+  public void execute() {}
+
+  @Override
+  public boolean isFinished() {
     return elevator.isAtSetpoint();
-}
+  }
+
+  @Override
+  public void end(boolean interrupted) {
+    if (interrupted) {
+      System.err.println("INTERRUPTED: " + this.getClass().getSimpleName());
+    }
+
+    if (Constants.debugCommands) {
+      System.out.println("  END: " + this.getClass().getSimpleName());
+    }
+  }
 }
