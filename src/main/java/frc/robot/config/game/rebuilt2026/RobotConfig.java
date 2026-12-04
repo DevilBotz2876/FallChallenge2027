@@ -22,6 +22,7 @@ import frc.robot.Robot;
 import frc.robot.commands.driveAssist.AssistiveInformationCommand;
 import frc.robot.config.game.rebuilt2026.tunerConstants.TunerConstants;
 import frc.robot.io.implementations.motor.MotorIOBase.MotorIOBaseSettings;
+import frc.robot.io.implementations.motor.MotorIOElevatorStub;
 import frc.robot.io.implementations.motor.MotorIOFlywheelStub;
 import frc.robot.io.implementations.motor.MotorIOSparkMax;
 import frc.robot.io.implementations.motor.MotorIOSparkMax.SparkMaxSettings;
@@ -34,18 +35,21 @@ import frc.robot.subsystems.controls.combination.DriverControls;
 import frc.robot.subsystems.controls.combination.DriverControls.DefenseControlsSettings;
 import frc.robot.subsystems.controls.combination.DriverControls.DriverControlsSettings;
 import frc.robot.subsystems.controls.drive.DriveControls;
+import frc.robot.subsystems.controls.elevator.ElevatorControls;
 import frc.robot.subsystems.controls.flywheel.ConveyorControls;
 import frc.robot.subsystems.controls.flywheel.IntakeControls;
 import frc.robot.subsystems.controls.flywheel.ShooterControls;
 import frc.robot.subsystems.implementations.drive.DriveBase;
 import frc.robot.subsystems.implementations.drive.DriveSwerveCTRE;
 import frc.robot.subsystems.implementations.drive.DriveSwerveCTRE.DriveSettings;
+import frc.robot.subsystems.implementations.motor.ElevatorMotorSubsystem;
 import frc.robot.subsystems.implementations.motor.FlywheelMotorSubsystem;
 import frc.robot.subsystems.implementations.motor.SimpleMotorSubsystem;
 import frc.robot.subsystems.implementations.vision.VisionSubsystem;
 import frc.robot.subsystems.implementations.vision.camera.CameraBase;
 import frc.robot.subsystems.implementations.vision.camera.CameraPhoton;
 import frc.robot.subsystems.implementations.vision.camera.CameraPhotonSim;
+import frc.robot.subsystems.interfaces.Elevator.ElevatorSettings;
 import frc.robot.subsystems.interfaces.Flywheel.FlywheelSettings;
 import frc.robot.subsystems.interfaces.SimpleMotor.SimpleMotorSettings;
 import frc.robot.subsystems.interfaces.Vision.VisionSettings;
@@ -58,6 +62,7 @@ public class RobotConfig {
   public DriveBase drive;
   public SendableChooser<Command> autoChooser;
   public VisionSubsystem vision;
+  public ElevatorMotorSubsystem elevator;
   public Command assistCommand;
 
   public Properties properties;
@@ -84,6 +89,8 @@ public class RobotConfig {
     if (Robot.isSimulation()) {
       drive.setPose(new Pose2d(new Translation2d(1, 1), new Rotation2d()));
     }
+
+    elevator = createElevator(robotProperties, "elevator");
 
     vision = createVisionSubsystem(robotProperties);
     properties = robotProperties;
@@ -113,6 +120,7 @@ public class RobotConfig {
         DriverControlsSettings.getDriverControlsSettings(properties);
     DriveControls.setupController(drive, mainController);
 
+    ElevatorControls.setupController(elevator, mainController);
 
     if (Boolean.parseBoolean(properties.getProperty("robot.isDefenseBot", "false"))) {
       DriverControls.setupDefenseController(
@@ -120,11 +128,14 @@ public class RobotConfig {
     } else {
       DriverControls.setupMainController(
           drive,
+          elevator,
           mainController,
           driverSettings);
     }
 
     DriverControls.setupPitControls();
+    DriverControls.setupElevatorSmartDashboardControl(elevator);
+
     assistCommand = new AssistiveInformationCommand(drive, driverSettings);
 
     if (null != this.autoChooser) {
@@ -251,6 +262,72 @@ public class RobotConfig {
       default:
         return new FlywheelMotorSubsystem(
             new MotorIOFlywheelStub(IOSettings, flywheelSettings), name, flywheelSettings);
+    }
+  }
+
+  private ElevatorMotorSubsystem createElevator(Properties robotProperties, String name) {
+    ElevatorSettings elevatorSettings = new ElevatorSettings();
+    String elevatorSettingsPrefix = name + ".elevatorSettings";
+
+    elevatorSettings.color =
+        new Color8Bit(
+            Integer.parseInt(robotProperties.getProperty(elevatorSettingsPrefix + ".color.red")),
+            Integer.parseInt(robotProperties.getProperty(elevatorSettingsPrefix + ".color.green")),
+            Integer.parseInt(robotProperties.getProperty(elevatorSettingsPrefix + ".color.blue")));
+
+    elevatorSettings.minHeightInMeters =
+        Double.parseDouble(
+            robotProperties.getProperty(elevatorSettingsPrefix + ".minHeightInMeters"));
+    elevatorSettings.maxHeightInMeters =
+        Double.parseDouble(
+            robotProperties.getProperty(elevatorSettingsPrefix + ".maxHeightInMeters"));
+    elevatorSettings.startingHeightInMeters =
+        Double.parseDouble(
+            robotProperties.getProperty(elevatorSettingsPrefix + ".startingHeightInMeters"));
+    elevatorSettings.maxVelocityInMetersPerSecond =
+        Double.parseDouble(
+            robotProperties.getProperty(elevatorSettingsPrefix + ".maxVelocityInMetersPerSecond"));
+    elevatorSettings.maxAccelerationInMetersPerSecondSquared =
+        Double.parseDouble(
+            robotProperties.getProperty(
+                elevatorSettingsPrefix + ".maxAccelerationInMetersPerSecondSquared"));
+
+    elevatorSettings.feedforward =
+        new ElevatorFeedforward(
+            Double.parseDouble(
+                robotProperties.getProperty(elevatorSettingsPrefix + ".feedforward.ks")),
+            Double.parseDouble(
+                robotProperties.getProperty(elevatorSettingsPrefix + ".feedforward.kg")),
+            Double.parseDouble(
+                robotProperties.getProperty(elevatorSettingsPrefix + ".feedforward.kv")),
+            Double.parseDouble(
+                robotProperties.getProperty(elevatorSettingsPrefix + ".feedforward.ka", "0.0")));
+
+    elevatorSettings.motor =
+        getDCMotor(robotProperties.getProperty(elevatorSettingsPrefix + ".DCMotor"));
+    elevatorSettings.simulateGravity =
+        Boolean.parseBoolean(
+            robotProperties.getProperty(elevatorSettingsPrefix + ".simulateGravity"));
+    elevatorSettings.carriageMassKg =
+        Double.parseDouble(robotProperties.getProperty(elevatorSettingsPrefix + ".carriageMassKg"));
+
+    MotorIOBaseSettings IOSettings = getMotorIOBaseSettings(robotProperties, name);
+
+    switch (robotProperties.getProperty(name + ".motor.motorController")) {
+      case "talonFX":
+        TalonFxSettings talonSettings = TalonFxSettings.getSettings(robotProperties, name);
+        return new ElevatorMotorSubsystem(
+            new MotorIOTalonFx(IOSettings, talonSettings), name, elevatorSettings);
+
+      case "sparkMax":
+        SparkMaxSettings sparkMaxSettings = SparkMaxSettings.getSettings(robotProperties, name);
+        return new ElevatorMotorSubsystem(
+            new MotorIOSparkMax(IOSettings, sparkMaxSettings), name, elevatorSettings);
+
+      case "sim":
+      default:
+        return new ElevatorMotorSubsystem(
+            new MotorIOElevatorStub(IOSettings, elevatorSettings), name, elevatorSettings);
     }
   }
 

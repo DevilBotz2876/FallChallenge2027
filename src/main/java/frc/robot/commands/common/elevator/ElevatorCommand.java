@@ -9,27 +9,40 @@ import java.util.function.DoubleSupplier;
 public class ElevatorCommand extends Command {
   Elevator elevator;
   DoubleSupplier speed;
-  double targetHeight;
+  double targetPosition;
 
-  /** Sets the height of the elevator in inches */
+  /**
+   * Sets a elevator to it's current position on meters and incremnts by a speed * the elevator max
+   * velocity / 50 each cycle. This command does not end without being interupted.
+   *
+   * @param elevator
+   * @param speed A double between -1 and 1
+   */
   public ElevatorCommand(Elevator elevator, DoubleSupplier speed) {
     this.elevator = elevator;
     this.speed = speed;
+
     addRequirements((Subsystem) elevator);
   }
 
   @Override
   public void initialize() {
-    targetHeight = elevator.getCurrentHeight();
-  }  
+    targetPosition = elevator.getCurrentHeight();
+  }
 
   @Override
   public void execute() {
     double currentSpeed = speed.getAsDouble();
-    if (currentSpeed != 0) {
-        targetHeight += currentSpeed * elevator.getSettings().maxHeightInInches / 50;
-        targetHeight = MathUtil.clamp(targetHeight, elevator.getSettings().minHeightInInches, elevator.getSettings().maxHeightInInches);
-        elevator.setTargetHeight(targetHeight);
+
+    if (0 != currentSpeed) {
+      targetPosition += currentSpeed * elevator.getSettings().maxVelocityInMetersPerSecond / 50;
+      targetPosition =
+          MathUtil.clamp(
+              targetPosition,
+              elevator.getSettings().minHeightInMeters,
+              elevator.getSettings().maxHeightInMeters);
+
+      elevator.setTargetHeight(targetPosition);
     }
   }
 }
