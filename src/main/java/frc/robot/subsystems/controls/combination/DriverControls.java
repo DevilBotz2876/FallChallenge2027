@@ -18,6 +18,7 @@ import frc.robot.commands.common.flywheel.FlywheelToVelocity;
 import frc.robot.commands.common.motor.MotorPitCommand;
 import frc.robot.commands.common.motor.MotorRunVoltageCommand;
 import frc.robot.subsystems.implementations.drive.DriveSwerveCTRE;
+import frc.robot.subsystems.interfaces.Elevator;
 import frc.robot.subsystems.interfaces.Drive;
 import frc.robot.subsystems.interfaces.Flywheel;
 import frc.robot.subsystems.interfaces.Motor;
@@ -125,8 +126,101 @@ public class DriverControls {
 
   public static void setupMainController(
       Drive drive,
+      Elevator elevator,
       CommandXboxController controller,
       DriverControlsSettings settings) {
+
+    Command stopElevator = new MotorRunVoltageCommand((Motor) elevator, () -> 0.0);
+    Command elevatorVoltageMinus = new MotorRunVoltageCommand((Motor) elevator, () -> -1.0);
+    Command elevatorVoltagePlus = new MotorRunVoltageCommand((Motor) elevator, () -> 1.0);
+
+    controller.pov(90).whileTrue(elevatorVoltagePlus).onFalse(stopElevator);
+    controller.pov(270).whileTrue(elevatorVoltageMinus).onFalse(stopElevator);
+
+    // unclear if this works
+    // Trigger launchShooterRPMChanged =
+    //     new Trigger(
+    //         () ->
+    //             SmartDashboard.getNumber("Controls/launchShooterRPM", 0)
+    //                 != settings.shooterCurrentLaunchRPM);
+
+    // launchShooterRPMChanged.onTrue(
+    //     new InstantCommand(
+    //         () ->
+    //             settings.shooterCurrentLaunchRPM =
+    //                 SmartDashboard.getNumber("Controls/launchShooterRPM", 0)));
+
+    // launchShooterRPMChanged
+    //     .and(controller.rightTrigger())
+    //     .onTrue(
+    //         new InstantCommand(
+    //             () -> {
+    //               launchSequentialParallelSmartDashBoard.cancel();
+    //               launchSequentialParallelSmartDashBoard.schedule();
+    //             }));
+
+    // set shooter speed
+    // controller
+    //     .y()
+    //     .onTrue(
+    //         new InstantCommand(
+    //             () ->
+    //                 SmartDashboard.putNumber(
+    //                     "Controls/launchShooterRPM", settings.shooterOutpostLaunchRPM)));
+
+    // controller
+    //     .x()
+    //     .onTrue(
+    //         new InstantCommand(
+    //             () ->
+    //                 SmartDashboard.putNumber(
+    //                     "Controls/launchShooterRPM", settings.shooterTrenchLaunchRPM)));
+
+
+    // SmartDashboard.putNumber("Controls/intakeDriveSpeed", settings.intakeDriveSpeed);
+    // Trigger intakeDriveSpeedchange =
+    //     new Trigger(
+    //         () ->
+    //             SmartDashboard.getNumber("Controls/intakeDriveSpeed", settings.intakeDriveSpeed)
+    //                 != settings.intakeDriveSpeed);
+    // intakeDriveSpeedchange.onTrue(
+    //     new InstantCommand(
+    //         () ->
+    //             settings.intakeDriveSpeed =
+    //                 SmartDashboard.getNumber(
+    //                     "Controls/intakeDriveSpeed", settings.intakeDriveSpeed)));
+    // Command driveForintakeCommand =
+    //     new DriveCommand(
+    //         drive,
+    //         () ->
+    //             MathUtil.applyDeadband(
+    //                     -controller.getLeftY() * (drive.isFieldOrientedDrive() ? 1 : -1), 0.05)
+    //                 * settings.intakeDriveSpeed,
+    //         () ->
+    //             MathUtil.applyDeadband(
+    //                     -controller.getLeftX() * (drive.isFieldOrientedDrive() ? 1 : -1), 0.05)
+    //                 * settings.intakeDriveSpeed,
+    //         () ->
+    //             MathUtil.applyDeadband(-controller.getRightX(), 0.05) * settings.intakeDriveSpeed);
+    // controller
+    //     .leftTrigger()
+    //     .onTrue(
+    //         driveForintakeCommand.until(() -> controller.leftTrigger().negate().getAsBoolean()));
+
+    controller
+        .a()
+        .onTrue(
+            new InstantCommand(
+                () -> {
+                  ((DriveSwerveCTRE) drive).setDriveSpeedFactor(1);
+                }));
+    controller
+        .b()
+        .onTrue(
+            new InstantCommand(
+                () -> {
+                  ((DriveSwerveCTRE) drive).setDriveSpeedFactor(.5);
+                }));
 
     Field2d field = new Field2d();
     field.setRobotPose(drive.getPose());
@@ -165,13 +259,6 @@ public class DriverControls {
                 }));
   }
 
-  public static void setupAssistController(
-      Drive drive,
-      CommandXboxController controller,
-      DriverControlsSettings settings) {
-
-  }
-
   public static void setupPitControls() {
     // SmartDashboard.putData("Pit/PDP", new PowerDistribution(1, ModuleType.kRev));
   }
@@ -181,6 +268,12 @@ public class DriverControls {
     setupMotorSmartDashboardControl(flywheelSubsystem, (Motor) flywheel);
     setupSmartDashboardVoltageControl(flywheelSubsystem, (Motor) flywheel);
     setupSmartDashboardSpeedControl(flywheelSubsystem, flywheel);
+  }
+
+  public static void setupElevatorSmartDashboardControl(Elevator elevator) {
+    SubsystemBase elevatorSubsystem = (SubsystemBase) elevator;
+    setupMotorSmartDashboardControl(elevatorSubsystem, (Motor) elevator);
+    setupSmartDashboardVoltageControl(elevatorSubsystem, (Motor) elevator);
   }
 
   private static void setupMotorSmartDashboardControl(SubsystemBase motorSubsystem, Motor motor) {
@@ -264,68 +357,5 @@ public class DriverControls {
     SmartDashboard.putData(
         flywheelSubsystem.getName() + "/Commands/Run at x RPMs/Run 6000 RPM",
         new FlywheelToVelocity(flywheel, () -> 6000.0));
-  }
-
-  // Taken the game specific message page on the wpilib docs
-  public static boolean isHubActive() {
-    Optional<Alliance> alliance = DriverStation.getAlliance();
-    // If we have no alliance, we cannot be enabled, therefore no hub.
-    if (alliance.isEmpty()) {
-      return false;
-    }
-    // Hub is always enabled in autonomous.
-    if (DriverStation.isAutonomousEnabled()) {
-      return true;
-    }
-    // At this point, if we're not teleop enabled, there is no hub.
-    if (!DriverStation.isTeleopEnabled()) {
-      return false;
-    }
-
-    // We're teleop enabled, compute.
-    double matchTime = DriverStation.getMatchTime();
-    String gameData = DriverStation.getGameSpecificMessage();
-    // If we have no game data, we cannot compute, assume hub is active, as its
-    // likely early in
-    // teleop.
-    if (gameData.isEmpty()) {
-      return true;
-    }
-    boolean redInactiveFirst = false;
-    switch (gameData.charAt(0)) {
-      case 'R' -> redInactiveFirst = true;
-      case 'B' -> redInactiveFirst = false;
-      default -> {
-        // If we have invalid game data, assume hub is active.
-        return true;
-      }
-    }
-
-    // Shift was is active for blue if red won auto, or red if blue won auto.
-    boolean shift1Active =
-        switch (alliance.get()) {
-          case Red -> !redInactiveFirst;
-          case Blue -> redInactiveFirst;
-        };
-
-    if (matchTime > 130) {
-      // Transition shift, hub is active.
-      return true;
-    } else if (matchTime > 105) {
-      // Shift 1
-      return shift1Active;
-    } else if (matchTime > 80) {
-      // Shift 2
-      return !shift1Active;
-    } else if (matchTime > 55) {
-      // Shift 3
-      return shift1Active;
-    } else if (matchTime > 30) {
-      // Shift 4
-      return !shift1Active;
-    } else {
-      // End game, hub always active.
-      return true;
-    }
   }
 }
