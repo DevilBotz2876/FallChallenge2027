@@ -11,7 +11,7 @@ public class ElevatorCommand extends Command {
   DoubleSupplier speed;
   double targetPosition;
 
-  /**
+  /*
    * Sets a elevator to it's current position on meters and incremnts by a speed * the elevator max
    * velocity / 50 each cycle. This command does not end without being interupted.
    *
