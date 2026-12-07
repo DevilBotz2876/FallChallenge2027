@@ -8,9 +8,12 @@ import edu.wpi.first.wpilibj.util.Color8Bit;
 
 public interface Telescope{
     public static class TelescopeSettings{
-        public double minLength = 0;
-        public double maxLength = 1; //dont know the max length
-        public double setpointPositionTolerance = 0.1; //dont know the position tolerance
+        public double minLengthInMeters = 0;
+        public double maxLengthInMeters = 1; //dont know the max length
+        public double startingLengthInMeters = 0.0;
+        public double maxVelocityInMetersPerSecond = 0
+        public double maxAccelerationInMetersPerSecondSquared = 0
+        public double targetLengthToleranceInMeters = 0.01; //dont know the position tolerance
 
     // feedforward is in *radian* units
     public SimpleMotorFeedforward feedforward =

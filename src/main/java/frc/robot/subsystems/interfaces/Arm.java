@@ -10,7 +10,7 @@ public interface Arm{
     public double minAngleInDegrees = 0;
     public double maxAngleInDegrees = 180; // dont know max position of arm, so just fill in
     public double startingAngleInDegrees = 0;
-    public double angelSetpointTolerance = 1; //was Math.PI
+    public double targetAngleToleranceInDegrees = 1; //was Math.PI
 
     public double maxVelocityInDegreesPerSecond = 360; //UNSURE OF ALL NUMBERS
     public double maxAccelerationInDegreesPerSecondSquared = 1440; //was 8*Math.PI = 1440 degrees
