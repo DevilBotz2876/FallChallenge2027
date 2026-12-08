@@ -1,37 +1,52 @@
 package frc.robot.commands.common.arm;
 
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Subsystem;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants;
 import frc.robot.subsystems.interfaces.Arm;
 import java.util.function.DoubleSupplier;
 
 public class ArmToPosition extends Command {
-    Arm arm;
-    DoubleSupplier positionDeg;
-    double targetPosition;
+  Arm arm;
+  DoubleSupplier positionDegrees;
+  double targetPositionDegrees;
 
-    /** Sets the rotation of the arm in degrees */
-    public ArmToPosition(Arm arm, DoubleSupplier positionDeg) {
-        this.arm = arm;
-        this.positionDeg = positionDeg;
+  /** Sets position of a elevator in meters. */
+  public ArmToPosition(Arm arm, DoubleSupplier positionDegrees) {
+    this.arm = arm;
+    this.positionDegrees = positionDegrees;
 
-        addRequirements((Subsystem) arm);
+    addRequirements((SubsystemBase) arm);
+  }
+
+  @Override
+  public void initialize() {
+    targetPositionDegrees = positionDegrees.getAsDouble();
+
+    if (Constants.debugCommands) {
+      System.out.println(
+          "START: " + this.getClass().getSimpleName() + " position: " + targetPositionDegrees);
     }
 
-    @Override
-    public void initialize() {
-        targetPosition = positionDeg.getAsDouble();
-        arm.setTargetAngle(targetPosition);
+    arm.setTargetAngle(targetPositionDegrees);
+  }
+
+  @Override
+  public void execute() {}
+
+  @Override
+  public boolean isFinished() {
+    return arm.isAtSetpoint();
+  }
+
+  @Override
+  public void end(boolean interrupted) {
+    if (interrupted) {
+      System.err.println("INTERRUPTED: " + this.getClass().getSimpleName());
     }
 
-    @Override 
-    public void execute() {
-        // N/A
+    if (Constants.debugCommands) {
+      System.out.println("  END: " + this.getClass().getSimpleName());
     }
-
-    @Override
-    public boolean isFinished() {
-        return arm.isAtSetpoint();
-    }
-
+  }
 }

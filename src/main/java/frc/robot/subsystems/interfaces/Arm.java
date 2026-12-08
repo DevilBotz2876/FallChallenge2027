@@ -1,47 +1,76 @@
 package frc.robot.subsystems.interfaces;
-import edu.wpi.first.math.controller.SimpleMotorFeedforward;
+
+import edu.wpi.first.math.controller.ArmFeedforward;
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.wpilibj.util.Color;
+import edu.wpi.first.wpilibj.util.Color8Bit;
 
 public interface Arm {
-    public static class ArmSettings{
+  public static class ArmSettings {
+    public double minAngleInDegrees = -90.0;
+    public double maxAngleInDegrees = 90.0;
+    public double startingAngleInDegrees = 0.0;
 
-    public double armLength;
-    public double minAngleInDegrees = -90;
-    public double maxAngleInDegrees = 90;
-    public double angleSetpointTolerance;
-    }
-  
-    public SimpleMotorFeedforward feedforward =
-        new SimpleMotorFeedforward(
-            0, 0, 0);
-            
-    // Returns the angle the arm is already at
-    public default double getCurrentAngle() {
-        return 0.0;
-    }
+    public double maxVelocityInDegreesPerSecond = 720.0;
+    public double maxAccelerationInDegreesPerSecondSquared = 720.0;
 
-    // Tells what angle the arm should go to
-    public default void setTargetAngle(double angle) {
-        
-    }
+    public double targetAngleToleranceInDegrees = 1.0;
 
-    // Returns the angle the arm should go to
-    public default double getTargetAngle() {
-        return 0.0;
-    }
+    public boolean simulateGravity = true;
 
-    // Checks whether the arm has reached the target angle
-    public default boolean isAtSetpoint() {
-        return false;
-    }
+    // feedforward is in *degrees* units
+    public ArmFeedforward feedforward =
+        new ArmFeedforward(
+            0, 0, 0); // These feedforward values assume the native Motor units of *radians*.
 
-    // Returns the rate, in radians, the arm is rotating at
-    public default double getCurrentVelocity() {
-        return 0.0;
-    }
+    // 2D Graphic Params
+    public Color8Bit color = new Color8Bit(Color.kWhite);
 
-    // Returns the arm's settings
-    public default ArmSettings getSettings() {
-        return new ArmSettings();
-    }
-    
+    // Arm Simulation Settings
+    public DCMotor motor = DCMotor.getNEO(1);
+    public double moiKgMetersSquared = 0.025; // The moment of inertia of the arm
+  }
+
+  /**
+   * Returns the current arm angle
+   *
+   * @return the current arm angle in degrees
+   */
+  public double getCurrentAngle();
+
+  /**
+   * Returns the desired arm angle
+   *
+   * @return the desired target angle in degrees
+   */
+  public double getTargetAngle();
+
+  /**
+   * Sets the desired target arm angle
+   *
+   * @param degrees the desired target angle in degrees
+   */
+  public void setTargetAngle(double degrees);
+
+  /**
+   * @return true if arm angle is at (or greater than) the max limit
+   */
+  public boolean isAtMaxLimit();
+
+  /**
+   * @return true if arm angle is at (or less than) the min limit
+   */
+  public boolean isAtMinLimit();
+
+  /**
+   * @return true if the current arm angle is at the desired target angle
+   */
+  public boolean isAtSetpoint();
+
+  /**
+   * Returns the arm settings
+   *
+   * @return the current arm settings
+   */
+  public ArmSettings getSettings();
 }
