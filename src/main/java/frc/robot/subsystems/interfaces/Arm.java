@@ -4,9 +4,10 @@ public interface Arm {
   public static class ArmSettings {
     public double SimpleMotorFeedforward;
     public double armLength;
-    public double minAngle;
-    public double maxAngle;
+    public double minAngleInRadians;
+    public double maxAngleInRadians;
     public double angleSetpointTolerance;
+    public double startingAngleInRadians;
 
     // Sim stuff goes here 
   } 
@@ -38,6 +39,17 @@ public interface Arm {
      */
     public boolean isAtSetpoint();
 
+    /**
+     * Returns the current velocity of the arm
+     *
+     * @return the current velocity of the arm in degrees per second
+     */
+public boolean isAtMaxLimit();
+
+  /**
+   * @return true if arm angle is at (or less than) the min limit
+   */
+  public boolean isAtMinLimit();
     /**
      * Returns the current velocity of the arm
      *
