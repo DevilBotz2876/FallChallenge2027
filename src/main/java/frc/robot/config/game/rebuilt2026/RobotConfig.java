@@ -23,6 +23,7 @@ import frc.robot.commands.driveAssist.AssistiveInformationCommand;
 import frc.robot.config.game.rebuilt2026.tunerConstants.TunerConstants;
 import frc.robot.io.implementations.motor.MotorIOBase.MotorIOBaseSettings;
 import frc.robot.io.implementations.motor.MotorIOElevatorStub;
+import frc.robot.io.implementations.motor.MotorIOArmStub;
 import frc.robot.io.implementations.motor.MotorIOFlywheelStub;
 import frc.robot.io.implementations.motor.MotorIOSparkMax;
 import frc.robot.io.implementations.motor.MotorIOSparkMax.SparkMaxSettings;
@@ -36,12 +37,14 @@ import frc.robot.subsystems.controls.combination.DriverControls.DefenseControlsS
 import frc.robot.subsystems.controls.combination.DriverControls.DriverControlsSettings;
 import frc.robot.subsystems.controls.drive.DriveControls;
 import frc.robot.subsystems.controls.elevator.ElevatorControls;
+import frc.robot.subsystems.controls.arm.ArmControls;
 import frc.robot.subsystems.controls.flywheel.ConveyorControls;
 import frc.robot.subsystems.controls.flywheel.IntakeControls;
 import frc.robot.subsystems.controls.flywheel.ShooterControls;
 import frc.robot.subsystems.implementations.drive.DriveBase;
 import frc.robot.subsystems.implementations.drive.DriveSwerveCTRE;
 import frc.robot.subsystems.implementations.drive.DriveSwerveCTRE.DriveSettings;
+import frc.robot.subsystems.implementations.motor.ArmMotorSubsystem;
 import frc.robot.subsystems.implementations.motor.ElevatorMotorSubsystem;
 import frc.robot.subsystems.implementations.motor.FlywheelMotorSubsystem;
 import frc.robot.subsystems.implementations.motor.SimpleMotorSubsystem;
@@ -50,6 +53,7 @@ import frc.robot.subsystems.implementations.vision.camera.CameraBase;
 import frc.robot.subsystems.implementations.vision.camera.CameraPhoton;
 import frc.robot.subsystems.implementations.vision.camera.CameraPhotonSim;
 import frc.robot.subsystems.interfaces.Elevator.ElevatorSettings;
+import frc.robot.subsystems.interfaces.Arm.ArmSettings;
 import frc.robot.subsystems.interfaces.Flywheel.FlywheelSettings;
 import frc.robot.subsystems.interfaces.SimpleMotor.SimpleMotorSettings;
 import frc.robot.subsystems.interfaces.Vision.VisionSettings;
@@ -63,6 +67,7 @@ public class RobotConfig {
   public SendableChooser<Command> autoChooser;
   public VisionSubsystem vision;
   public ElevatorMotorSubsystem elevator;
+  public ArmMotorSubsystem arm;
   public Command assistCommand;
 
   public Properties properties;
@@ -91,6 +96,8 @@ public class RobotConfig {
     }
 
     elevator = createElevator(robotProperties, "elevator");
+
+    arm = createArm(robotProperties, "arm");
 
     vision = createVisionSubsystem(robotProperties);
     properties = robotProperties;
@@ -328,6 +335,72 @@ public class RobotConfig {
       default:
         return new ElevatorMotorSubsystem(
             new MotorIOElevatorStub(IOSettings, elevatorSettings), name, elevatorSettings);
+    }
+  }
+
+  private ArmMotorSubsystem createArm(Properties robotProperties, String name) {
+    ArmSettings armSettings = new ArmSettings();
+    String ArmSettingsPrefix = name + ".armSettings";
+
+    armSettings.color =
+        new Color8Bit(
+            Integer.parseInt(robotProperties.getProperty(ArmSettingsPrefix + ".color.red")),
+            Integer.parseInt(robotProperties.getProperty(ArmSettingsPrefix + ".color.green")),
+            Integer.parseInt(robotProperties.getProperty(ArmSettingsPrefix + ".color.blue")));
+
+    armSettings.minAngleInDegrees =
+        Double.parseDouble(
+            robotProperties.getProperty(ArmSettingsPrefix + ".minAngleInDegrees"));
+    armSettings.maxAngleInDegrees =
+        Double.parseDouble(
+            robotProperties.getProperty(ArmSettingsPrefix + ".maxAngleInDegrees"));
+    armSettings.startingAngleInDegrees =
+        Double.parseDouble(
+            robotProperties.getProperty(ArmSettingsPrefix + ".startingHeightInMeters"));
+    armSettings.maxVelocityInDegreesPerSecond =
+        Double.parseDouble(
+            robotProperties.getProperty(ArmSettingsPrefix + ".maxVelocityInMetersPerSecond"));
+    armSettings.maxAccelerationInDegreesPerSecondSquared =
+        Double.parseDouble(
+            robotProperties.getProperty(
+                ArmSettingsPrefix + ".maxAccelerationInMetersPerSecondSquared"));
+
+    armSettings.feedforward =
+        new ArmFeedforward(
+            Double.parseDouble(
+                robotProperties.getProperty(ArmSettingsPrefix + ".feedforward.ks")),
+            Double.parseDouble(
+                robotProperties.getProperty(ArmSettingsPrefix + ".feedforward.kg")),
+            Double.parseDouble(
+                robotProperties.getProperty(ArmSettingsPrefix + ".feedforward.kv")),
+            Double.parseDouble(
+                robotProperties.getProperty(ArmSettingsPrefix + ".feedforward.ka", "0.0")));
+
+    armSettings.motor =
+        getDCMotor(robotProperties.getProperty(ArmSettingsPrefix + ".DCMotor"));
+    armSettings.simulateGravity =
+        Boolean.parseBoolean(
+            robotProperties.getProperty(ArmSettingsPrefix + ".simulateGravity"));
+    armSettings.armLengthInMeters =
+        Double.parseDouble(robotProperties.getProperty(ArmSettingsPrefix + ".armLengthInMeters"));
+
+    MotorIOBaseSettings IOSettings = getMotorIOBaseSettings(robotProperties, name);
+
+    switch (robotProperties.getProperty(name + ".motor.motorController")) {
+      case "talonFX":
+        TalonFxSettings talonSettings = TalonFxSettings.getSettings(robotProperties, name);
+        return new ArmMotorSubsystem(
+            new MotorIOTalonFx(IOSettings, talonSettings), name, armSettings);
+
+      case "sparkMax":
+        SparkMaxSettings sparkMaxSettings = SparkMaxSettings.getSettings(robotProperties, name);
+        return new ArmMotorSubsystem(
+            new MotorIOSparkMax(IOSettings, sparkMaxSettings), name, armSettings);
+
+      case "sim":
+      default:
+        return new ArmMotorSubsystem(
+            new MotorIOArmStub(IOSettings, armSettings), name, armSettings);
     }
   }
 
