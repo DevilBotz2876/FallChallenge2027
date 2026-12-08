@@ -28,8 +28,8 @@ public void initialize(){
 public void execute(){
     double currentLength = length.getAsDouble();
     if(currentLength != 0) {
-        targetLength += currentLength * telescope.getSettings().maxLength;
-        targetLength = MathUtil.clamp(targetLength, telescope.getSettings().minLength, telescope.getSettings().maxLength);
+        targetLength += currentLength * telescope.getSettings().maxLengthInMeters;
+        targetLength = MathUtil.clamp(targetLength, telescope.getSettings().minLengthInMeters, telescope.getSettings().maxLengthInMeters);
         telescope.setTargetLength(targetLength);
     }
 }

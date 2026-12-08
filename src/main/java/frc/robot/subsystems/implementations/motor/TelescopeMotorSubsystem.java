@@ -34,10 +34,10 @@ public class TelescopeMotorSubsystem extends MotorSubsystem implements Telescope
                 settings.maxVelocityInMetersPerSecond,
                 settings.maxAccelerationInMetersPerSecondSquared));
 
-        double sim2dSize = settiongs.maxLengthInMeters * 64;
+        double sim2dSize = settings.maxLengthInMeters * 64;
         mech2d = new Mechanism2d(sim2dSize, sim2dSize);
 
-        MechansimRoot2d telescopeBaseRoot = mech2d.getRoot(getName() + "Base Root", sim2dSize / 2, 0);
+        MechanismRoot2d telescopeBaseRoot = mech2d.getRoot(getName() + "Base Root", sim2dSize / 2, 0);
             
         telescopeBaseRoot.append(
             new MechanismLigament2d(
@@ -62,7 +62,7 @@ public class TelescopeMotorSubsystem extends MotorSubsystem implements Telescope
         if (motionProfileEnabled) {
             io.setPosition(nextState.position, settings.feedforward.calculate(nextState.velocity));
 
-            Logger.recordedOutput(getName() + "/targetMotionProfiledLengthRad", nextState.position);
+            Logger.recordOutput(getName() + "/targetMotionProfiledLengthRad", nextState.position);
             Logger.recordOutput(
                 getName() + "/targetMotionProfiledLengthMeters",
                 io.normalizePositionToMeters(nextState.position));
@@ -116,12 +116,12 @@ public class TelescopeMotorSubsystem extends MotorSubsystem implements Telescope
     @Override
     public boolean isAtSetpoint() {
         return (Math.abs(getCurrentLength() -  this.targetLengthMeters)
-        <= SETTINGS.targetLengthToleranceInMeters);
+        <= settings.targetLengthToleranceInMeters);
     }
 
     @Override
     public void initSendable(SendableBuilder builder) {
-        super.initSendable(builer);
+        super.initSendable(builder);
         builder.addDoubleProperty(
             "motionProfile/maxVelocity (meters per sec)", this::getMaxVelocity, this::setMaxVelocity);
         builder.addDoubleProperty(
@@ -129,7 +129,7 @@ public class TelescopeMotorSubsystem extends MotorSubsystem implements Telescope
             this::getMaxAcceleration,
             this::setMaxAcceleration);
         builder.addDoubleProperty(
-            "feedforward/Ks" () -> null == settings ? 0 : settings.feedforward.getKs(), this::FFKs);
+            "feedforward/Ks", () -> null == settings ? 0 : settings.feedforward.getKs(), this::setFFKs);
         builder.addDoubleProperty(
             "feedforward/Kg", () -> null == settings ? 0 : settings.feedforward.getKg(), this::setFFKg);
         builder.addDoubleProperty(
@@ -189,5 +189,11 @@ public class TelescopeMotorSubsystem extends MotorSubsystem implements Telescope
 
     private void setFFKa(double Ka) {
         settings.feedforward.setKa(Ka);
+    }
+
+    @Override
+    public double getCurrentVelocity() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getCurrentVelocity'");
     }
 }

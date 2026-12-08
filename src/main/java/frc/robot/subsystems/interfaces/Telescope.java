@@ -1,5 +1,6 @@
 package frc.robot.subsystems.interfaces;
 
+import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.util.Color;
@@ -11,14 +12,13 @@ public interface Telescope{
         public double minLengthInMeters = 0;
         public double maxLengthInMeters = 1; //dont know the max length
         public double startingLengthInMeters = 0.0;
-        public double maxVelocityInMetersPerSecond = 0
-        public double maxAccelerationInMetersPerSecondSquared = 0
+        public double maxVelocityInMetersPerSecond = 0;
+        public double maxAccelerationInMetersPerSecondSquared = 0;
         public double targetLengthToleranceInMeters = 0.01; //dont know the position tolerance
 
     // feedforward is in *radian* units
-    public SimpleMotorFeedforward feedforward =
-        new SimpleMotorFeedforward(
-            0, 0, 0); // These feedforward values assume the native Motor units of *radians*.
+    public ElevatorFeedforward feedforward =
+        new ElevatorFeedforward(0, 0, 0); // These feedforward values assume the native Motor units of *radians*.
 
     // 2D Graphic Params
     public Color8Bit color = new Color8Bit(Color.kWhite);
@@ -72,6 +72,8 @@ public double getCurrentVelocity();
    *
    * @return the desired target position in radians
    */
+
+public boolean isAtMaxLimit();
 
 public TelescopeSettings getSettings();
 }

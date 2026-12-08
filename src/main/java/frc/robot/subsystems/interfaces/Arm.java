@@ -1,5 +1,6 @@
 package frc.robot.subsystems.interfaces;
 
+import edu.wpi.first.math.controller.ArmFeedforward;
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.util.Color;
@@ -16,8 +17,8 @@ public interface Arm{
     public double maxAccelerationInDegreesPerSecondSquared = 1440; //was 8*Math.PI = 1440 degrees
 
     // feedforward is in *radian* units
-    public SimpleMotorFeedforward feedforward =
-        new SimpleMotorFeedforward(
+    public ArmFeedforward feedforward =
+        new ArmFeedforward(
             0, 0, 0); // These feedforward values assume the native Motor units of *radians*.
 
     // 2D Graphic Params
@@ -74,6 +75,10 @@ public double getCurrentVelocity();
    *
    * @return the desired target position in radians
    */
+
+public boolean isAtMaxLimit();
+
+public boolean isAtMinLimit();
 
 public ArmSettings getSettings();
 }

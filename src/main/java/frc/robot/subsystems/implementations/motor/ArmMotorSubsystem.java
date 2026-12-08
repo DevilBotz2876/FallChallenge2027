@@ -1,28 +1,34 @@
 package frc.robot.subsystems.implementations.motor;
 
+import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import edu.wpi.first.math.trajectory.TrapezoidProfile.Constraints;
+import edu.wpi.first.math.trajectory.TrapezoidProfile.State;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.smartdashboard.Mechanism2d;
 import edu.wpi.first.wpilibj.smartdashboard.MechanismLigament2d;
 import edu.wpi.first.wpilibj.smartdashboard.MechanismRoot2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj.util.Color;
+import edu.wpi.first.wpilibj.util.Color8Bit;
 import frc.robot.io.interfaces.MotorIO;
 import frc.robot.subsystems.interfaces.Arm;
 import java.util.ArrayList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
+
 public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
     private final ArmSettings settings;
-    private double targetVelocityRPMs = 0;
-    private double targetVelocityRadPerSec = 0;
+    private double targetAngleMeters = 0;
+    private double targetAngleRad = 0;
 
     private final Mechanism2d mech2d;
     private final MechanismLigament2d armSegment;
 
-    TrapezoidProfile.Constraints motionProfileConstraintsMeters = new Constraints(0, 0);
+    private TrapezoidProfile.Constraints motionProfileConstraintsDegrees = new Constraints(0, 0);
 
-    public ElevatorMotorSubsystem(MotorIO io, String name, ArmSettings settings) {
+    public ArmMotorSubsystem(MotorIO io, String name, ArmSettings settings) {
         super(io, "Elevator[" + name + "]");
         this.settings = settings;
 
@@ -61,7 +67,7 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
     @Override
     public void periodic() {
         if(motionProfileEnabled) {
-            io.setPosition(nextState.position, settings.feedforward.calculate(nextState.velocity));
+            io.setPosition(nextState.position, settings.feedforward.calculate(nextState.position, nextState.velocity));
 
             Logger.recordOutput(getName() + ".targetMotionProfiledAngleRad", nextState.position);
             Logger.recordOutput(
@@ -87,7 +93,7 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
 
     @Override
     public double getCurrentAngle() {
-        return inputs.positionRad
+        return inputs.positionRad;
     }
 
     @Override
@@ -147,7 +153,7 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
 
     private double getMaxVelocity() {
         if(null != motionProfileConstraintsDegrees) {
-            RETURN motionProfileConstraintsDegrees.maxVelocity;
+            return motionProfileConstraintsDegrees.maxVelocity;
         } else {
             return 0;
         }
@@ -196,5 +202,11 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
 
     private void setFFKa(double Ka) {
         settings.feedforward.setKa(Ka);
+    }
+
+    @Override
+    public double getCurrentVelocity() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getCurrentVelocity'");
     }
 }

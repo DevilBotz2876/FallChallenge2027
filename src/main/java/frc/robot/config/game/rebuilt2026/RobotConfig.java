@@ -42,6 +42,7 @@ import frc.robot.subsystems.controls.flywheel.ShooterControls;
 import frc.robot.subsystems.implementations.drive.DriveBase;
 import frc.robot.subsystems.implementations.drive.DriveSwerveCTRE;
 import frc.robot.subsystems.implementations.drive.DriveSwerveCTRE.DriveSettings;
+import frc.robot.subsystems.implementations.motor.ArmMotorSubsystem;
 import frc.robot.subsystems.implementations.motor.ElevatorMotorSubsystem;
 import frc.robot.subsystems.implementations.motor.FlywheelMotorSubsystem;
 import frc.robot.subsystems.implementations.motor.SimpleMotorSubsystem;
@@ -50,6 +51,7 @@ import frc.robot.subsystems.implementations.vision.camera.CameraBase;
 import frc.robot.subsystems.implementations.vision.camera.CameraPhoton;
 import frc.robot.subsystems.implementations.vision.camera.CameraPhotonSim;
 import frc.robot.subsystems.interfaces.Elevator.ElevatorSettings;
+import frc.robot.subsystems.interfaces.Arm.ArmSettings;
 import frc.robot.subsystems.interfaces.Flywheel.FlywheelSettings;
 import frc.robot.subsystems.interfaces.SimpleMotor.SimpleMotorSettings;
 import frc.robot.subsystems.interfaces.Vision.VisionSettings;
@@ -211,6 +213,58 @@ public class RobotConfig {
         return new SimpleMotorSubsystem(
             new MotorIOStub(IOSettings, simpleMotorSettings), name, simpleMotorSettings);
     }
+  }
+
+  private ArmMotorSubsystem createArm(Properties robotProperties, String name) {
+    ArmSettings armSettings = new ArmSettings();
+    String armSettingsPrefix = name + ".armSettings";
+
+    armSettings.color =
+        new Color8Bit(
+            Integer.parseInt(robotProperties.getProperty(armSettingsPrefix + ".color.red")),
+            Integer.parseInt(robotProperties.getProperty(armSettingsPrefix + ".color.green")),
+            Integer.parseInt(robotProperties.getProperty(armSettingsPrefix + ".color.blue")));
+    
+    armSettings.maxVelocityInDegreesPerSecond =
+        Double.parseDouble(
+            robotProperties.getProperty(armSettingsPrefix + ".maxVelocityInDegreesPerSecond"));
+        armSettings.targetAngleToleranceInDegrees =
+        Double.parseDouble(
+            robotProperties.getProperty(armSettingsPrefix + ".targetVelocityToleranceInRPMs"));
+    armSettings.moiKgMetersSquared =
+        Double.parseDouble(
+            robotProperties.getProperty(armSettingsPrefix + ".moiKgMetersSquared"));
+
+    armSettings.feedforward =
+        new ArmFeedforward(
+            Double.parseDouble(
+                robotProperties.getProperty(armSettingsPrefix + ".feedforward.ks")),
+            Double.parseDouble(
+                robotProperties.getProperty(armSettingsPrefix + ".feedforward.kv")),
+            Double.parseDouble(
+                robotProperties.getProperty(armSettingsPrefix + ".feedforward.ka", "0.0")));
+
+    armSettings.motor =
+        getDCMotor(robotProperties.getProperty(armSettingsPrefix + ".DCMotor"));
+
+    MotorIOBaseSettings IOSettings = getMotorIOBaseSettings(robotProperties, name);
+
+    switch (robotProperties.getProperty(name + ".motor.motorController")) {
+      case "talonFX":
+        TalonFxSettings talonSettings = TalonFxSettings.getSettings(robotProperties, name);
+        return new ArmMotorSubsystem(
+            new MotorIOTalonFx(IOSettings, talonSettings), name, armSettings);
+
+      case "sparkMax":
+        SparkMaxSettings sparkMaxSettings = SparkMaxSettings.getSettings(robotProperties, name);
+        return new ArmMotorSubsystem(
+            new MotorIOSparkMax(IOSettings, sparkMaxSettings), name, armSettings);
+
+      case "sim":
+      default:
+        return new ArmMotorSubsystem(
+            new MotorIOArmStub(IOSettings, armSettings), name, armSettings);
+
   }
 
   private FlywheelMotorSubsystem createFlywheel(Properties robotProperties, String name) {
