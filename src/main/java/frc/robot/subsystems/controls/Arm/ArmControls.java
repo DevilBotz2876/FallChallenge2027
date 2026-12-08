@@ -32,42 +32,44 @@ public class ArmControls {
             Arm,
             () -> {
               if (controller.pov(90).getAsBoolean()) {
+                System.out.println("VAMOS!!!");
                 return 0.1;
               } else if (controller.pov(270).getAsBoolean()) {
+                System.out.println("VAMOS!!!");
                 return -0.1;
               }
               return 0.0;
             }));
 
-    /* Add Auto Zero */
-    Command autoCalibrateCommand =
-        new MotorAutoResetEncoderCommand((Motor) Arm, Constants.autoZeroSettings);
-    SmartDashboard.putData(
-        subsystem.getName() + "/Commands/Auto Calibrate Elevator", autoCalibrateCommand);
+    // /* Add Auto Zero */
+    // Command autoCalibrateCommand =
+    //     new MotorAutoResetEncoderCommand((Motor) Arm, Constants.autoZeroSettings);
+    // SmartDashboard.putData(
+    //     subsystem.getName() + "/Commands/Auto Calibrate Elevator", autoCalibrateCommand);
 
-    SmartDashboard.putData(
-        subsystem.getName() + "/Commands/Elevator To 0.3m\"",
-        new ArmToPosition(Arm, () -> 0.30));
-    SmartDashboard.putData(
-        subsystem.getName() + "/Commands/Elevator To 0.6m\"",
-        new ArmToPosition(Arm, () -> 0.60));
-    SmartDashboard.putData(
-        subsystem.getName() + "/Commands/Elevator To 0.8m\"",
-        new ArmToPosition(Arm, () -> 0.80));
-    SmartDashboard.putData(
-        subsystem.getName() + "/Commands/Elevator To 1.0m\"",
-        new ArmToPosition(Arm, () -> 1.0));
-    SmartDashboard.putData(
-        subsystem.getName() + "/Commands/Elevator To 1.2m\"",
-        new ArmToPosition(Arm, () -> 1.2));
-    SmartDashboard.putData(
-        subsystem.getName() + "/Commands/Elevator To 1.4m\"",
-        new ArmToPosition(Arm, () -> 1.4));
+    // SmartDashboard.putData(
+    //     subsystem.getName() + "/Commands/Elevator To 0.3m\"",
+    //     new ArmToPosition(Arm, () -> 0.30));
+    // SmartDashboard.putData(
+    //     subsystem.getName() + "/Commands/Elevator To 0.6m\"",
+    //     new ArmToPosition(Arm, () -> 0.60));
+    // SmartDashboard.putData(
+    //     subsystem.getName() + "/Commands/Elevator To 0.8m\"",
+    //     new ArmToPosition(Arm, () -> 0.80));
+    // SmartDashboard.putData(
+    //     subsystem.getName() + "/Commands/Elevator To 1.0m\"",
+    //     new ArmToPosition(Arm, () -> 1.0));
+    // SmartDashboard.putData(
+    //     subsystem.getName() + "/Commands/Elevator To 1.2m\"",
+    //     new ArmToPosition(Arm, () -> 1.2));
+    // SmartDashboard.putData(
+    //     subsystem.getName() + "/Commands/Elevator To 1.4m\"",
+    //     new ArmToPosition(Arm, () -> 1.4));
 
     SmartDashboard.putNumber(
-        subsystem.getName() + "/Commands/Move To Position/Target", Arm.getCurrentAngle());
+        subsystem.getName() + "/Commands/Move To Angle/Target", Arm.getCurrentAngle());
     SmartDashboard.putData(
-        subsystem.getName() + "/Commands/Move To Position/Move",
+        subsystem.getName() + "/Commands/Move To Angle/Move",
         new ArmToPosition(
             Arm,
             () ->

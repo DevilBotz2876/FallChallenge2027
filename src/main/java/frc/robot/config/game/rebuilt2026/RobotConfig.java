@@ -30,6 +30,7 @@ import frc.robot.io.implementations.motor.MotorIOSparkMax.SparkMaxSettings;
 import frc.robot.io.implementations.motor.MotorIOStub;
 import frc.robot.io.implementations.motor.MotorIOTalonFx;
 import frc.robot.io.implementations.motor.MotorIOTalonFx.TalonFxSettings;
+import frc.robot.subsystems.controls.Arm.ArmControls;
 import frc.robot.subsystems.controls.combination.AutoControls;
 import frc.robot.subsystems.controls.combination.AutoControls.AutoRoutineSettings;
 import frc.robot.subsystems.controls.combination.DriverControls;
@@ -94,7 +95,7 @@ public class RobotConfig {
       drive.setPose(new Pose2d(new Translation2d(1, 1), new Rotation2d()));
     }
 
-    // elevator = createElevator(robotProperties, "elevator");
+    elevator = createElevator(robotProperties, "elevator");
     arm = createArm(robotProperties, "arm");
 
     vision = createVisionSubsystem(robotProperties);
@@ -126,6 +127,7 @@ public class RobotConfig {
     DriveControls.setupController(drive, mainController);
 
     ElevatorControls.setupController(elevator, mainController);
+    ArmControls.setupController(arm, mainController);
 
     if (Boolean.parseBoolean(properties.getProperty("robot.isDefenseBot", "false"))) {
       DriverControls.setupDefenseController(

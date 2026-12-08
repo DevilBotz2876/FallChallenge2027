@@ -84,7 +84,7 @@ public class ElevatorMotorSubsystem extends MotorSubsystem implements Elevator {
     Logger.recordOutput(getName() + "/targetHeightRad", targetHeightRad);
 
     // We get the current linear position of the motor and update the 2D sim accordingly
-    // elevatorSegment.setLength(inputs.positionMeters * 64);
+    elevatorSegment.setLength(inputs.positionMeters * 64);
   }
 
   @Override
