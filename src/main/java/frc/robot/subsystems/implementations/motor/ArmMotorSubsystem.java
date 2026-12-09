@@ -36,8 +36,8 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
     resetEncoder(io.normalizePositionToRad(settings.startingAngleInRadians));
     setMotionProfileConstraintsMeters(
         new Constraints(
-            settings.maxVelocityInMetersPerSecond,
-            settings.maxAccelerationInMetersPerSecondSquared));
+            settings.maxVelocityInRadiansPerSecond,
+            settings.maxAccelerationInRadiansPerSecondSquared));
 
     double sim2dSize = settings.maxAngleInRadians * 64;
     mech2d = new Mechanism2d(sim2dSize, sim2dSize);

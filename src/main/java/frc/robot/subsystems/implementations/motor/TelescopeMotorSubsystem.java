@@ -25,7 +25,7 @@ public class TelescopeMotorSubsystem extends MotorSubsystem implements Telescope
 
   /* 2D Simulation */
   private final Mechanism2d mech2d;
-  private final MechanismLigament2d elevatorSegment;
+  private final MechanismLigament2d telescopeSegment;
 
   private TrapezoidProfile.Constraints motionProfileConstraintsMeters = new Constraints(0, 0);
 
