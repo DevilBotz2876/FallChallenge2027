@@ -51,13 +51,13 @@ public class MotorIOArmStub extends MotorIOBase {
         armSim.getVelocityRadPerSec() / settings.motor.drumRadiusMeters;
     inputs.positionRad = armSim.getAngleRads() / settings.motor.drumRadiusMeters;
     // Simulate limit switch behavior
-    if (inputs.positionMeters < armSettings.minAngleInDegrees) {
+    if (inputs.positionDegrees <= armSettings.minAngleInDegrees) {
       inputs.reverseLimit = true;
     } else {
       inputs.reverseLimit = false;
     }
 
-    if (inputs.positionMeters > armSettings.maxAngleInDegrees) {
+    if (inputs.positionDegrees >= armSettings.maxAngleInDegrees) {
       inputs.forwardLimit = true;
     } else {
       inputs.forwardLimit = false;

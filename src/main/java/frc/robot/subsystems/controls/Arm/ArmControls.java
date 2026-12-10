@@ -33,10 +33,10 @@ public class ArmControls {
             () -> {
               if (controller.pov(90).getAsBoolean()) {
                 System.out.println("VAMOS!!!");
-                return 0.1;
+                return  10.0;
               } else if (controller.pov(270).getAsBoolean()) {
                 System.out.println("VAMOS!!!");
-                return -0.1;
+                return -10.0;
               }
               return 0.0;
             }));

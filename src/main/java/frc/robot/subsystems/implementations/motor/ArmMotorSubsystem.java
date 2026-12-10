@@ -21,6 +21,7 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
 private final ArmSettings settings;
   private double targetAngleDegrees = 0;
   private double targetAngleRad = 0;
+  private MechanismLigament2d armBaseRoot;
 
   private final Mechanism2d mech2d;
 private TrapezoidProfile.Constraints motionProfileConstraintsMeters = new Constraints(0, 0);
@@ -35,17 +36,17 @@ public ArmMotorSubsystem(MotorIO io, String name, ArmSettings settings) {
             settings.maxVelocityInRadiansPerSecond,
             settings.maxAccelerationInRadiansPerSecondSquared));
 
-     double sim2dSize = settings.maxAngleInDegrees * 64;
+     double sim2dSize = 20;
     mech2d = new Mechanism2d(sim2dSize, sim2dSize);
 
-    MechanismRoot2d armBaseRoot = mech2d.getRoot(getName() + "Base Root", sim2dSize / 2, 0);
+    // MechanismRoot2d armBaseRoot = mech2d.getRoot(getName() + "Base Root", sim2dSize / 2, 0);
 
-     armBaseRoot.append(
+     armBaseRoot = mech2d.getRoot(getName() + "Base Root", sim2dSize / 2, 0).append(
         new MechanismLigament2d(
             getName() + "Base",
-            Math.max(2, settings.minAngleInDegrees * 64),
-            90,
             sim2dSize / 4,
+            0,
+            sim2dSize / 10,
             new Color8Bit(Color.kOrange)));
     
      /* add if need be (swap all to arm-related names + arm-related settings*/       
@@ -82,6 +83,7 @@ public ArmMotorSubsystem(MotorIO io, String name, ArmSettings settings) {
     super.periodic();
     Logger.recordOutput(getName() + "/targetAngleDegrees", targetAngleDegrees);
     Logger.recordOutput(getName() + "/targetAngleRad", targetAngleRad);
+    armBaseRoot.setAngle(inputs.positionRad);
 }
 
     @Override
@@ -96,7 +98,7 @@ public ArmMotorSubsystem(MotorIO io, String name, ArmSettings settings) {
         targetState = new State(this.targetAngleRad, 0);
         if (0 == nextState.velocity){
             nextState = 
-            motionProfile.calculate(0.02, new State(inputs.positionDegrees, inputs.velocityRadPerSec), targetState);
+            motionProfile.calculate(0.02, new State(inputs.positionRad, inputs.velocityRadPerSec), targetState);
         }
         motionProfileEnabled = true;
     }
