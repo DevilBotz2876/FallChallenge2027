@@ -21,6 +21,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.Robot;
 import frc.robot.commands.driveAssist.AssistiveInformationCommand;
 import frc.robot.config.game.rebuilt2026.tunerConstants.TunerConstants;
+import frc.robot.io.implementations.motor.MotorIOArmStub;
 import frc.robot.io.implementations.motor.MotorIOBase.MotorIOBaseSettings;
 import frc.robot.io.implementations.motor.MotorIOElevatorStub;
 import frc.robot.io.implementations.motor.MotorIOFlywheelStub;
@@ -29,6 +30,7 @@ import frc.robot.io.implementations.motor.MotorIOSparkMax.SparkMaxSettings;
 import frc.robot.io.implementations.motor.MotorIOStub;
 import frc.robot.io.implementations.motor.MotorIOTalonFx;
 import frc.robot.io.implementations.motor.MotorIOTalonFx.TalonFxSettings;
+import frc.robot.subsystems.controls.arm.ArmControls;
 import frc.robot.subsystems.controls.combination.AutoControls;
 import frc.robot.subsystems.controls.combination.AutoControls.AutoRoutineSettings;
 import frc.robot.subsystems.controls.combination.DriverControls;
@@ -65,6 +67,7 @@ public class RobotConfig {
   public SendableChooser<Command> autoChooser;
   public VisionSubsystem vision;
   public ElevatorMotorSubsystem elevator;
+  public ArmMotorSubsystem arm;
   public Command assistCommand;
 
   public Properties properties;
@@ -93,6 +96,7 @@ public class RobotConfig {
     }
 
     elevator = createElevator(robotProperties, "elevator");
+    arm = createArm(robotProperties, "Arm");
 
     vision = createVisionSubsystem(robotProperties);
     properties = robotProperties;
@@ -123,6 +127,8 @@ public class RobotConfig {
     DriveControls.setupController(drive, mainController);
 
     ElevatorControls.setupController(elevator, mainController);
+
+    ArmControls.setupController(arm, mainController);
 
     if (Boolean.parseBoolean(properties.getProperty("robot.isDefenseBot", "false"))) {
       DriverControls.setupDefenseController(
@@ -230,10 +236,10 @@ public class RobotConfig {
             robotProperties.getProperty(armSettingsPrefix + ".maxVelocityInDegreesPerSecond"));
         armSettings.targetAngleToleranceInDegrees =
         Double.parseDouble(
-            robotProperties.getProperty(armSettingsPrefix + ".targetVelocityToleranceInRPMs"));
+            robotProperties.getProperty(armSettingsPrefix + ".targetAngleToleranceInDegrees"));
     armSettings.moiKgMetersSquared =
         Double.parseDouble(
-            robotProperties.getProperty(armSettingsPrefix + ".moiKgMetersSquared"));
+            robotProperties.getProperty(armSettingsPrefix + ".maxAccelerationInDegreesPerSecondSquared"));
 
     armSettings.feedforward =
         new ArmFeedforward(
@@ -265,6 +271,7 @@ public class RobotConfig {
         return new ArmMotorSubsystem(
             new MotorIOArmStub(IOSettings, armSettings), name, armSettings);
 
+    }
   }
 
   private FlywheelMotorSubsystem createFlywheel(Properties robotProperties, String name) {

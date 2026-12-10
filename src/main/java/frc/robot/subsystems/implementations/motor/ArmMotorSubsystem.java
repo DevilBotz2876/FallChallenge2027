@@ -29,7 +29,7 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
     private TrapezoidProfile.Constraints motionProfileConstraintsDegrees = new Constraints(0, 0);
 
     public ArmMotorSubsystem(MotorIO io, String name, ArmSettings settings) {
-        super(io, "Elevator[" + name + "]");
+        super(io, "Arm[" + name + "]");
         this.settings = settings;
 
         resetEncoder(io.normalizePositionToRad(settings.startingAngleInDegrees));

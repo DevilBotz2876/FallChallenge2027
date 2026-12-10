@@ -15,6 +15,7 @@ public interface Arm{
 
     public double maxVelocityInDegreesPerSecond = 360; //UNSURE OF ALL NUMBERS
     public double maxAccelerationInDegreesPerSecondSquared = 1440; //was 8*Math.PI = 1440 degrees
+    public boolean simulateGravity = true;
 
     // feedforward is in *radian* units
     public ArmFeedforward feedforward =
