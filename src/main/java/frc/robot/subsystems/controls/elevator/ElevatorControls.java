@@ -29,9 +29,9 @@ public class ElevatorControls {
             elevator,
             () -> {
               if (controller.pov(0).getAsBoolean()) {
-                return 0.1;
+                return 1;
               } else if (controller.pov(180).getAsBoolean()) {
-                return -0.1;
+                return -1;
               }
               return 0.0;
             }));

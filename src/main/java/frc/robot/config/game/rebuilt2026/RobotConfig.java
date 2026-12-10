@@ -129,6 +129,8 @@ public class RobotConfig {
 
     ElevatorControls.setupController(elevator, mainController);
 
+    ArmControls.setupController(arm, mainController);
+
     if (Boolean.parseBoolean(properties.getProperty("robot.isDefenseBot", "false"))) {
       DriverControls.setupDefenseController(
           drive, mainController, DefenseControlsSettings.getDefenseControlsSettings(properties));
@@ -356,14 +358,14 @@ public class RobotConfig {
             robotProperties.getProperty(ArmSettingsPrefix + ".maxAngleInDegrees"));
     armSettings.startingAngleInDegrees =
         Double.parseDouble(
-            robotProperties.getProperty(ArmSettingsPrefix + ".startingHeightInMeters"));
+            robotProperties.getProperty(ArmSettingsPrefix + ".startingAngleInDegrees"));
     armSettings.maxVelocityInDegreesPerSecond =
         Double.parseDouble(
-            robotProperties.getProperty(ArmSettingsPrefix + ".maxVelocityInMetersPerSecond"));
+            robotProperties.getProperty(ArmSettingsPrefix + ".maxVelocityInDegreesPerSecond"));
     armSettings.maxAccelerationInDegreesPerSecondSquared =
         Double.parseDouble(
             robotProperties.getProperty(
-                ArmSettingsPrefix + ".maxAccelerationInMetersPerSecondSquared"));
+                ArmSettingsPrefix + ".maxAccelerationInDegreesPerSecondSquared"));
 
     armSettings.feedforward =
         new ArmFeedforward(
