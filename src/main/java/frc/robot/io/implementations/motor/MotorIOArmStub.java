@@ -1,32 +1,25 @@
 package frc.robot.io.implementations.motor;
-
-public class MotorIOArmStub {
-    
-}
-package frc.robot.io.implementations.motor;
-
 import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.wpilibj.simulation.FlywheelSim;
-import frc.robot.subsystems.interfaces.Flywheel.FlywheelSettings;
+import edu.wpi.first.wpilibj.simulation.ArmSim;
+import frc.robot.subsystems.interfaces.Arm;
+import frc.robot.subsystems.interfaces.Arm.ArmSettings;
 
-/**
- * A "Stub" implementation of a MotorIO that can be used for initial software bring-up/testing in
- * simulation. Simulates the physics of a connected Flywheel.
- */
-public class MotorIOFlywheelStub extends MotorIOBase {
-  private final FlywheelSim flywheelSim;
+public class MotorIOArmStub extends MotorIOBase {
+  private final ArmSim armSim;
   private double appliedVolts = 0;
+  private final ArmSettings armsettings;
 
-  public MotorIOFlywheelStub(MotorIOBaseSettings motorSettings, FlywheelSettings flywheelSettings) {
+  public MotorIOArmStub(MotorIOBaseSettings motorSettings, ArmSettings armSettings) {
     super(motorSettings);
 
-    flywheelSim =
-        new FlywheelSim(
-            LinearSystemId.createFlywheelSystem(
-                flywheelSettings.motor,
-                flywheelSettings.moiKgMetersSquared,
+    armSim =
+        new ArmSim(
+            LinearSystemId.createArmSystem(
+                armSettings.motor,
+                armSettings.moiKgMetersSquared,
+                armSettings.maxAngleInRadians,
                 motorSettings.motor.gearing),
-            flywheelSettings.motor);
+            armSettings.motor);
   }
 
   @Override
@@ -36,13 +29,13 @@ public class MotorIOFlywheelStub extends MotorIOBase {
 
   @Override
   public void updateInputs(MotorIOInputs inputs) {
-    flywheelSim.setInputVoltage(appliedVolts);
-    flywheelSim.update(0.02);
+    armSim.setInputVoltage(appliedVolts);
+    armSim.update(0.02);
 
     inputs.appliedVolts = appliedVolts;
-    inputs.currentAmps = flywheelSim.getCurrentDrawAmps();
-    inputs.velocityRadPerSec = flywheelSim.getAngularVelocityRadPerSec();
-    inputs.accelerationRadPerSecSq = flywheelSim.getAngularAccelerationRadPerSecSq();
+    inputs.currentAmps = armSim.getCurrentDrawAmps();
+    inputs.velocityRadPerSec = armSim.getAngularVelocityRadPerSec();
+    inputs.accelerationRadPerSecSq = armSim.getAngularAccelerationRadPerSecSq();
 
     super.updateInputs(inputs);
   }
@@ -56,6 +49,10 @@ public class MotorIOFlywheelStub extends MotorIOBase {
 
   @Override
   public void resetEncoder(double positionRad) {
-    System.out.println("Resetting encoder for a flywheel is not supported!");
+    System.out.println("Resetting encoder for an arm is not supported!");
   }
 }
+   
+
+
+ 

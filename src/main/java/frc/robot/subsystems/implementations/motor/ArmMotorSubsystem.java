@@ -42,9 +42,9 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
     double sim2dSize = settings.maxAngleInRadians * 64;
     mech2d = new Mechanism2d(sim2dSize, sim2dSize);
 
-    MechanismRoot2d elevatorBaseRoot = mech2d.getRoot(getName() + "Base Root", sim2dSize / 2, 0);
+    MechanismRoot2d armBaseRoot = mech2d.getRoot(getName() + "Base Root", sim2dSize / 2, 0);
 
-    elevatorBaseRoot.append(
+    armBaseRoot.append(
         new MechanismLigament2d(
             getName() + "Base",
             Math.max(2, settings.minAngleInRadians * 64),
@@ -52,10 +52,10 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
             sim2dSize / 4,
             new Color8Bit(Color.kOrange)));
 
-    MechanismRoot2d elevatorSegmentRoot =
+    MechanismRoot2d armSegmentRoot =
         mech2d.getRoot(getName() + "Segment Root", sim2dSize / 2, settings.minAngleInRadians * 64);
-    elevatorSegment =
-        elevatorSegmentRoot.append(
+    armSegment =
+        armSegmentRoot.append(
             new MechanismLigament2d(
                 getName() + "Segment 0",
                 Math.max(2, settings.minAngleInRadians * 64),
