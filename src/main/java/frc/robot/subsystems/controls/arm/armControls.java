@@ -23,10 +23,7 @@ public class ArmControls {
       public static void setupController(Arm arm, CommandXboxController controller) {
         SubsystemBase subsystem = (SubsystemBase) arm;
         subsystem.setDefaultCommand(
-            // Override controller if new setupController. need to be fixed
-            // new MotorBringUpCommand(
-            // (Motor) elevator,
-          //  new ArmCommand(
+            new ArmCommand(
                 arm,
                 () -> {
                   if (controller.pov(0).getAsBoolean()) {
@@ -36,7 +33,7 @@ public class ArmControls {
                   }
                   return 0.0;
                 }));
-    
+         
         /* Add Auto Zero */
         Command autoCalibrateCommand =
             new MotorAutoResetEncoderCommand((Motor) arm, Constants.autoZeroSettings);
@@ -44,29 +41,29 @@ public class ArmControls {
             subsystem.getName() + "/Commands/Auto Calibrate arm", autoCalibrateCommand);
     
         SmartDashboard.putData(
-            subsystem.getName() + "/Commands/Elevator To 0.3m\"",
-            new ElevatorToPosition(arm, () -> 0.30)); // Have it to move the arm either up a few degrees
+            subsystem.getName() + "/Commands/Arm To 0.3m\"",
+            new ArmToPosition(arm, () -> 0.30)); // Have it to move the arm either up a few degrees
         SmartDashboard.putData(
-            subsystem.getName() + "/Commands/Elevator To 0.6m\"",
-            new ElevatorToPosition(arm, () -> 0.60));
+            subsystem.getName() + "/Commands/Arm To 0.6m\"",
+            new ArmToPosition(arm, () -> 0.60));
         SmartDashboard.putData(
-            subsystem.getName() + "/Commands/Elevator To 0.8m\"",
-            new ElevatorToPosition(arm, () -> 0.80));
+            subsystem.getName() + "/Commands/Arm To 0.8m\"",
+            new ArmToPosition(arm, () -> 0.80));
         SmartDashboard.putData(
-            subsystem.getName() + "/Commands/Elevator To 1.0m\"",
-            new ElevatorToPosition(arm, () -> 1.0));
+            subsystem.getName() + "/Commands/Arm To 1.0m\"",
+            new ArmToPosition(arm, () -> 1.0));
         SmartDashboard.putData(
-            subsystem.getName() + "/Commands/Elevator To 1.2m\"",
-            new ElevatorToPosition(arm, () -> 1.2));
+            subsystem.getName() + "/Commands/Arm To 1.2m\"",
+            new ArmToPosition(arm, () -> 1.2));
         SmartDashboard.putData(
-            subsystem.getName() + "/Commands/Elevator To 1.4m\"",
-            new ElevatorToPosition(arm, () -> 1.4));
+            subsystem.getName() + "/Commands/Arm To 1.4m\"",
+            new ArmToPosition(arm, () -> 1.4));
     
         SmartDashboard.putNumber(
             subsystem.getName() + "/Commands/Move To Position/Target", arm.getCurrentAngle());
         SmartDashboard.putData(
             subsystem.getName() + "/Commands/Move To Position/Move",
-            new ElevatorToPosition(
+            new ArmToPosition(
                 arm,
                 () ->
                     SmartDashboard.getNumber(

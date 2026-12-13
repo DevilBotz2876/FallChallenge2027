@@ -78,9 +78,10 @@ public class Robot extends LoggedRobot {
 
     SmartDashboard.putData(CommandScheduler.getInstance());
     // Warms up pathplanner commands so that first path does not have large delay
-
-    FollowPathCommand.warmupCommand().schedule();
-    PathfindingCommand.warmupCommand().schedule();
+    CommandScheduler.getInstance().schedule(FollowPathCommand.warmupCommand());
+    CommandScheduler.getInstance().schedule(PathfindingCommand.warmupCommand());
+    //FollowPathCommand.warmupCommand().schedule();
+    //PathfindingCommand.warmupCommand().schedule();
 
     /* Start Webserver for Elastic Remote Layout JSON download */
     WebServer.start(5800, Filesystem.getDeployDirectory().getPath());
@@ -109,10 +110,13 @@ public class Robot extends LoggedRobot {
     m_autonomousCommand = m_robotContainer.getAutonomousCommand();
     SmartDashboard.putData(
         "Auto/Run Auto Command",
-        new InstantCommand(() -> m_robotContainer.getAutonomousCommand().schedule()));
+        //new InstantCommand(() -> m_robotContainer.getAutonomousCommand().schedule())
+        new InstantCommand(()-> CommandScheduler.getInstance().schedule(m_robotContainer.getAutonomousCommand()))
+        );
 
     if (m_autonomousCommand != null) {
-      m_autonomousCommand.schedule();
+      //m_autonomousCommand.schedule();
+      CommandScheduler.getInstance().schedule(m_autonomousCommand);
     }
   }
 
@@ -129,7 +133,8 @@ public class Robot extends LoggedRobot {
     if (m_autonomousCommand != null) {
       m_autonomousCommand.cancel();
     }
-    m_robotContainer.robotConfig.assistCommand.schedule();
+    //m_robotContainer.robotConfig.assistCommand.schedule();
+    CommandScheduler.getInstance().schedule(m_robotContainer.robotConfig.assistCommand);
   }
 
   @Override

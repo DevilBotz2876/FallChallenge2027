@@ -1,5 +1,10 @@
 package frc.robot.subsystems.interfaces;
 
+import edu.wpi.first.math.controller.ArmFeedforward;
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.wpilibj.util.Color;
+import edu.wpi.first.wpilibj.util.Color8Bit;
+
 public interface Arm {
   public static class ArmSettings {
     public double SimpleMotorFeedforward;
@@ -8,8 +13,11 @@ public interface Arm {
     public double maxAngleInRadians;
     public double angleSetpointTolerance;
     public double startingAngleInRadians;
-
+    public double moiKgMetersSquared;
+    public DCMotor motor = DCMotor.getNEO(1);
+public ArmFeedforward feedforward = new ArmFeedforward(angleSetpointTolerance, moiKgMetersSquared, SimpleMotorFeedforward);
     // Sim stuff goes here 
+public Color8Bit color = new Color8Bit(Color.kRed);
   } 
   /**
    * Returns the current arm angle

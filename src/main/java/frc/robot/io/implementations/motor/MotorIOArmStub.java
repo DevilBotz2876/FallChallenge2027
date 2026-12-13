@@ -1,25 +1,25 @@
 package frc.robot.io.implementations.motor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.wpilibj.simulation.ArmSim;
+import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import frc.robot.subsystems.interfaces.Arm;
 import frc.robot.subsystems.interfaces.Arm.ArmSettings;
 
 public class MotorIOArmStub extends MotorIOBase {
-  private final ArmSim armSim;
+  private final SingleJointedArmSim  armSim;
   private double appliedVolts = 0;
   private final ArmSettings armsettings;
 
   public MotorIOArmStub(MotorIOBaseSettings motorSettings, ArmSettings armSettings) {
     super(motorSettings);
-
+    this.armsettings = armSettings;
     armSim =
-        new ArmSim(
-            LinearSystemId.createArmSystem(
+        new SingleJointedArmSim(
+            LinearSystemId.createSingleJointedArmSystem(
                 armSettings.motor,
                 armSettings.moiKgMetersSquared,
-                armSettings.maxAngleInRadians,
                 motorSettings.motor.gearing),
-            armSettings.motor);
+            armSettings.motor, motorSettings.motor.gearing, armSettings.armLength, armSettings.minAngleInRadians, armSettings.maxAngleInRadians, false, armSettings.startingAngleInRadians, null);
+    
   }
 
   @Override
@@ -34,8 +34,8 @@ public class MotorIOArmStub extends MotorIOBase {
 
     inputs.appliedVolts = appliedVolts;
     inputs.currentAmps = armSim.getCurrentDrawAmps();
-    inputs.velocityRadPerSec = armSim.getAngularVelocityRadPerSec();
-    inputs.accelerationRadPerSecSq = armSim.getAngularAccelerationRadPerSecSq();
+    inputs.velocityRadPerSec = armSim.getVelocityRadPerSec();
+    inputs.accelerationRadPerSecSq = armSim.getVelocityRadPerSec();
 
     super.updateInputs(inputs);
   }

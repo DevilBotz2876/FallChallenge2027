@@ -14,7 +14,7 @@ public class ArmCommand extends Command {
   double targetAngle;
   ArmSettings settings;
 
-  public ArmCommand(Arm arm, DoubleSupplier speed, double targetAngle) {
+  public ArmCommand(Arm arm, DoubleSupplier speed) {
     this.arm = arm;
     this.speed = speed;
     this.targetAngle = arm.getCurrentAngle();

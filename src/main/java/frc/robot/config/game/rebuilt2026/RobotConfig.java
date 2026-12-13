@@ -42,6 +42,7 @@ import frc.robot.subsystems.controls.flywheel.ShooterControls;
 import frc.robot.subsystems.implementations.drive.DriveBase;
 import frc.robot.subsystems.implementations.drive.DriveSwerveCTRE;
 import frc.robot.subsystems.implementations.drive.DriveSwerveCTRE.DriveSettings;
+import frc.robot.subsystems.implementations.motor.ArmMotorSubsystem;
 import frc.robot.subsystems.implementations.motor.ElevatorMotorSubsystem;
 import frc.robot.subsystems.implementations.motor.FlywheelMotorSubsystem;
 import frc.robot.subsystems.implementations.motor.SimpleMotorSubsystem;
@@ -63,6 +64,7 @@ public class RobotConfig {
   public SendableChooser<Command> autoChooser;
   public VisionSubsystem vision;
   public ElevatorMotorSubsystem elevator;
+  public ArmMotorSubsystem arm;
   public Command assistCommand;
 
   public Properties properties;
@@ -91,6 +93,7 @@ public class RobotConfig {
     }
 
     elevator = createElevator(robotProperties, "elevator");
+    //arm = createArm(robotProperties, "arm"); do this later!
 
     vision = createVisionSubsystem(robotProperties);
     properties = robotProperties;

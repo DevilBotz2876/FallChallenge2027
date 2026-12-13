@@ -25,7 +25,7 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
 
   /* 2D Simulation */
   private final Mechanism2d mech2d;
-  private final MechanismLigament2d elevatorSegment;
+  private final MechanismLigament2d armSegment;
 
   private TrapezoidProfile.Constraints motionProfileConstraintsMeters = new Constraints(0, 0);
 
@@ -34,10 +34,10 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
     this.settings = settings;
 
     resetEncoder(io.normalizePositionToRad(settings.startingAngleInRadians));
-    setMotionProfileConstraintsMeters(
-        new Constraints(
-            settings.maxVelocityInRadiansPerSecond,
-            settings.maxAccelerationInRadiansPerSecondSquared));
+    // setMotionProfileConstraintsMeters(
+    //     new Constraints(
+    //         settings.maxAngleInRadians,
+    //         settings.maxAccelerationInRadiansPerSecondSquared));
 
     double sim2dSize = settings.maxAngleInRadians * 64;
     mech2d = new Mechanism2d(sim2dSize, sim2dSize);
@@ -69,7 +69,7 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
   @Override
   public void periodic() {
     if (motionProfileEnabled) {
-      io.setPosition(nextState.position, settings.feedforward.calculate(nextState.velocity));
+      io.setPosition(nextState.position, settings.feedforward.calculate(nextState.position, nextState.velocity));
 
       Logger.recordOutput(getName() + "/targetMotionProfiledHeightRad", nextState.position);
       Logger.recordOutput(
@@ -132,11 +132,11 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
 
   @Override
   public boolean isAtSetpoint() {
-    return (Math.abs(getCurrentAngle() - //this.targetAngleRad)
+    return (Math.abs(getCurrentAngle() - this.targetAngleRad)
         <= settings. angleSetpointTolerance);
   }
 
- /*  @Override
+  @Override
   public void initSendable(SendableBuilder builder) {
     super.initSendable(builder);
     builder.addDoubleProperty(
@@ -153,9 +153,9 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
         "feedforward/Kv", () -> null == settings ? 0 : settings.feedforward.getKv(), this::setFFKv);
     builder.addDoubleProperty(
         "feedforward/Ka", () -> null == settings ? 0 : settings.feedforward.getKa(), this::setFFKa);
-  } */
+  }
 
-  /* private double getMaxVelocity() {
+  private double getMaxVelocity() {
     if (null != motionProfileConstraintsMeters) {
       return motionProfileConstraintsMeters.maxVelocity;
     } else {
@@ -206,7 +206,7 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
 
   private void setFFKa(double Ka) {
     settings.feedforward.setKa(Ka);
-  }*/
+  }
 
   @Override
   public double getCurrentVelocity() {
