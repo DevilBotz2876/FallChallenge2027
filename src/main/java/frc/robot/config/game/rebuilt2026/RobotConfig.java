@@ -101,6 +101,7 @@ public class RobotConfig {
     }
 
     elevator = createElevator(robotProperties, "elevator");
+    arm = createArm(robotProperties, "arm");
 
     vision = createVisionSubsystem(robotProperties);
     properties = robotProperties;
@@ -272,6 +273,72 @@ public class RobotConfig {
       default:
         return new FlywheelMotorSubsystem(
             new MotorIOFlywheelStub(IOSettings, flywheelSettings), name, flywheelSettings);
+    }
+  }
+
+  private ArmMotorSubsystem createArm(Properties robotProperties, String name) {
+    ArmSettings armSettings = new ArmSettings();
+    String armSettingsPrefix = name + ".armSettings";
+
+    armSettings.color =
+        new Color8Bit(
+            Integer.parseInt(robotProperties.getProperty(armSettingsPrefix + ".color.red")),
+            Integer.parseInt(robotProperties.getProperty(armSettingsPrefix + ".color.green")),
+            Integer.parseInt(robotProperties.getProperty(armSettingsPrefix + ".color.blue")));
+
+    armSettings.minAngleInDegrees =
+        Double.parseDouble(
+            robotProperties.getProperty(armSettingsPrefix + ".minAngleInDegrees"));
+    armSettings.maxAngleInDegrees =
+        Double.parseDouble(
+            robotProperties.getProperty(armSettingsPrefix + ".maxAngleInDegrees"));
+    armSettings.startingAngleInDegrees =
+        Double.parseDouble(
+            robotProperties.getProperty(armSettingsPrefix + ".startingAngleInDegrees"));
+    armSettings.maxVelocityInDegreesPerSecond =
+        Double.parseDouble(
+            robotProperties.getProperty(armSettingsPrefix + ".maxVelocityInDegreesPerSecond"));
+    armSettings.maxAccelerationInDegreesPerSecondSquared =
+        Double.parseDouble(
+            robotProperties.getProperty(
+                armSettingsPrefix + ".maxAccelerationInDegreesPerSecondSquared"));
+
+    armSettings.feedforward =
+        new ArmFeedforward(
+            Double.parseDouble(
+                robotProperties.getProperty(armSettingsPrefix + ".feedforward.ks")),
+            Double.parseDouble(
+                robotProperties.getProperty(armSettingsPrefix + ".feedforward.kg")),
+            Double.parseDouble(
+                robotProperties.getProperty(armSettingsPrefix + ".feedforward.kv")),
+            Double.parseDouble(
+                robotProperties.getProperty(armSettingsPrefix + ".feedforward.ka", "0.0")));
+
+    armSettings.motor =
+        getDCMotor(robotProperties.getProperty(armSettingsPrefix + ".DCMotor"));
+    armSettings.simulateGravity =
+        Boolean.parseBoolean(
+            robotProperties.getProperty(armSettingsPrefix + ".simulateGravity"));
+    armSettings.armMassKg =
+        Double.parseDouble(robotProperties.getProperty(armSettingsPrefix + ".carriageMassKg"));
+
+    MotorIOBaseSettings IOSettings = getMotorIOBaseSettings(robotProperties, name);
+
+    switch (robotProperties.getProperty(name + ".motor.motorController")) {
+      case "talonFX":
+        TalonFxSettings talonSettings = TalonFxSettings.getSettings(robotProperties, name);
+        return new ArmMotorSubsystem(
+            new MotorIOTalonFx(IOSettings, talonSettings), name, armSettings);
+
+      case "sparkMax":
+        SparkMaxSettings sparkMaxSettings = SparkMaxSettings.getSettings(robotProperties, name);
+        return new ArmMotorSubsystem(
+            new MotorIOSparkMax(IOSettings, sparkMaxSettings), name, armSettings);
+
+      case "sim":
+      default:
+        return new ArmMotorSubsystem(
+            new MotorIOArmStub(IOSettings, armSettings), name, armSettings);
     }
   }
 

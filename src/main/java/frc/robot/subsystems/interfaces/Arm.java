@@ -29,6 +29,7 @@ public interface Arm {
     // Arm Simulation Settings
     public DCMotor motor = DCMotor.getNEO(1);
     public double moiKgMetersSquared = 0.025; // The moment of inertia of the arm
+    public double armMassKg = 0.5;
   }
 
   /**
