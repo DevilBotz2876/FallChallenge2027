@@ -9,27 +9,40 @@ import java.util.function.DoubleSupplier;
 public class TelescopeCommand extends Command {
   Telescope telescope;
   DoubleSupplier speed;
-  double targetLength;
+  double targetPosition;
 
-  /** Sets the length of the telescope in inches */
+  /**
+   * Sets a elevator to it's current position on meters and incremnts by a speed * the elevator max
+   * velocity / 50 each cycle. This command does not end without being interupted.
+   *
+   * @param telescope
+   * @param speed A double between -1 and 1
+   */
   public TelescopeCommand(Telescope telescope, DoubleSupplier speed) {
     this.telescope = telescope;
     this.speed = speed;
+
     addRequirements((Subsystem) telescope);
   }
 
   @Override
   public void initialize() {
-    targetLength = telescope.getCurrentLength();
-  }  
+    targetPosition = telescope.getCurrentLength();
+  }
 
   @Override
   public void execute() {
     double currentSpeed = speed.getAsDouble();
-    if (currentSpeed != 0) {
-        targetLength += currentSpeed * telescope.getSettings().maxLengthInInches / 50;
-        targetLength = MathUtil.clamp(targetLength, telescope.getSettings().minLengthInInches, telescope.getSettings().maxLengthInInches);
-        telescope.setTargetLength(targetLength);
+
+    if (0 != currentSpeed) {
+      targetPosition += currentSpeed * telescope.getSettings().maxVelocityInMetersPerSecond / 50;
+      targetPosition =
+          MathUtil.clamp(
+              targetPosition,
+              telescope.getSettings().minLengthInMeters,
+              telescope.getSettings().maxLengthInMeters);
+
+      telescope.setTargetLength(targetPosition);
     }
   }
 }
