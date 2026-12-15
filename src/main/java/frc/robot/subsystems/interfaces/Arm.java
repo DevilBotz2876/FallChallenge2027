@@ -11,8 +11,8 @@ public interface Arm {
     public double maxAngleInDegrees = 90.0;
     public double startingAngleInDegrees = 0.0;
 
-    public double maxVelocityInDegreesPerSecond = 720.0;
-    public double maxAccelerationInDegreesPerSecondSquared = 720.0;
+    public double maxVelocityInDegreesPerSecond = 180.0;
+    public double maxAccelerationInDegreesPerSecondSquared = 180.0;
 
     public double targetAngleToleranceInDegrees = 1.0;
 
