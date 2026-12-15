@@ -32,7 +32,7 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
         super(io, "Arm[" + name + "]");
         this.settings = settings;
 
-        resetEncoder(io.normalizePositionToRad(settings.startingAngleInDegrees));
+        resetEncoder(Units.degreesToRadians(settings.startingAngleInDegrees));
         setMotionProfileConstraintsRad(
             new Constraints(
                 settings.maxVelocityInDegreesPerSecond,
@@ -42,24 +42,14 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
 
         MechanismRoot2d armBaseRoot = mech2d.getRoot(getName() + "Base Root", sim2dSize / 2, 0);
 
-        armBaseRoot.append(
+        armSegment = armBaseRoot.append(
             new MechanismLigament2d(
                 getName() + "Base",
-                Math.max(2, settings.minAngleInDegrees * 64),
-                90,
-                sim2dSize / 4,
-                new Color8Bit(Color.kOrange)));
+                sim2dSize / 2,
+                settings.startingAngleInDegrees,
+                6,
+                settings.color));
         
-        MechanismRoot2d armSegmentRoot =
-            mech2d.getRoot(getName() + "Segment Root", sim2dSize / 2, settings.minAngleInDegrees * 64);
-        armSegment =
-            armSegmentRoot.append(
-                new MechanismLigament2d(
-                    getName() + "Segment 0",
-                    Math.max(2, settings.minAngleInDegrees * 64),
-                    90, 
-                    sim2dSize / 8,
-                    settings.color));
 
         SmartDashboard.putData(getName() + "/2D Simulation", mech2d);
     }
@@ -76,14 +66,14 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
             Logger.recordOutput(getName() + "/targetMotionProfiledVelocityRadPerSec", nextState.velocity);
             Logger.recordOutput(
                 getName() + "/targetMotionProfiledVelocityRadPerSec",
-                io.normalizePositionToRad(nextState.velocity));
+                Math.toDegrees(nextState.velocity));
 
             nextState = motionProfile.calculate(0.02, nextState, targetState);
         }
         super.periodic();
         Logger.recordOutput(getName() + "/targetAngleMeters", targetAngleMeters);
         Logger.recordOutput(getName() + "/targetAngleRad", targetAngleRad);
-
+        armSegment.setAngle(getCurrentAngle());
     }
 
     @Override
@@ -93,13 +83,13 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
 
     @Override
     public double getCurrentAngle() {
-        return inputs.positionRad;
+        return Math.toDegrees(inputs.positionRad);
     }
 
     @Override
-    public void setTargetAngle(double meters) {
-        this.targetAngleMeters = meters;
-        this.targetAngleRad = io.normalizePositionToRad(this.targetAngleMeters);
+    public void setTargetAngle(double degrees) {
+        this.targetAngleMeters = degrees;
+        this.targetAngleRad = Math.toRadians(degrees);
 
         targetState = new State(this.targetAngleRad, 0);
         if (0 == nextState.velocity) {
@@ -135,9 +125,9 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
     public void initSendable(SendableBuilder builder) {
         super.initSendable(builder);
         builder.addDoubleProperty(
-            "motionProfile/maxVelocity (meters per sec)", this::getMaxVelocity, this::setMaxVelocity); 
+            "motionProfile/maxVelocity (degrees per sec)", this::getMaxVelocity, this::setMaxVelocity); 
         builder.addDoubleProperty(
-            "motionProfile/maxAcceleration (meters per sec^2)",
+            "motionProfile/maxAcceleration (degrees per sec^2)",
             this::getMaxAcceleration,
             this::setMaxAcceleration);
         builder.addDoubleProperty(

@@ -286,7 +286,7 @@ public class DriverControls {
                     "Selected Subsystems/Selected", motorSubsystem.getName())));
   }
 
-  private static void setupSmartDashboardVoltageControl(SubsystemBase motorSubsystem, Motor motor) {
+  public static void setupSmartDashboardVoltageControl(SubsystemBase motorSubsystem, Motor motor) {
     SmartDashboard.putData(
         motorSubsystem.getName() + "/Commands/Run at x Volts/Run -10.0 Volts",
         new MotorRunVoltageCommand((Motor) motor, () -> -10.0));

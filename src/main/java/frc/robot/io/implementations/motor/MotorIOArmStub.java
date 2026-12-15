@@ -25,10 +25,10 @@ public class MotorIOArmStub extends MotorIOBase {
             motorSettings.motor.gearing,
             armSettings.moiKgMetersSquared,
             motorSettings.motor.drumRadiusMeters,
-            armSettings.minAngleInDegrees,
-            armSettings.maxAngleInDegrees,
+            Math.toRadians(armSettings.minAngleInDegrees),
+            Math.toRadians(armSettings.maxAngleInDegrees),
             armSettings.simulateGravity,
-            armSettings.startingAngleInDegrees);
+            Math.toRadians(armSettings.startingAngleInDegrees));
   }
 
   @Override
@@ -44,17 +44,16 @@ public class MotorIOArmStub extends MotorIOBase {
     inputs.appliedVolts = appliedVolts;
     inputs.currentAmps = armSim.getCurrentDrawAmps();
     inputs.velocityRadPerSec =
-        armSim.getVelocityRadPerSec() / settings.motor.drumRadiusMeters;
-    inputs.positionRad = armSim.getAngleRads() / settings.motor.drumRadiusMeters;
-
+        armSim.getVelocityRadPerSec();
+    inputs.positionRad = armSim.getAngleRads();
     // Simulate limit switch behavior
-    if (inputs.positionMeters < armSettings.minAngleInDegrees) {
+    if (inputs.positionDegrees < armSettings.minAngleInDegrees) {
       inputs.reverseLimit = true;
     } else {
       inputs.reverseLimit = false;
     }
 
-    if (inputs.positionMeters > armSettings.maxAngleInDegrees) {
+    if (inputs.positionDegrees > armSettings.maxAngleInDegrees) {
       inputs.forwardLimit = true;
     } else {
       inputs.forwardLimit = false;

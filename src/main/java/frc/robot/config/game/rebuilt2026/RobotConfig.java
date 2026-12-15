@@ -17,6 +17,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.Robot;
 import frc.robot.commands.driveAssist.AssistiveInformationCommand;
@@ -53,6 +54,7 @@ import frc.robot.subsystems.implementations.vision.camera.CameraBase;
 import frc.robot.subsystems.implementations.vision.camera.CameraPhoton;
 import frc.robot.subsystems.implementations.vision.camera.CameraPhotonSim;
 import frc.robot.subsystems.interfaces.Elevator.ElevatorSettings;
+import frc.robot.subsystems.interfaces.Motor;
 import frc.robot.subsystems.interfaces.Arm.ArmSettings;
 import frc.robot.subsystems.interfaces.Flywheel.FlywheelSettings;
 import frc.robot.subsystems.interfaces.SimpleMotor.SimpleMotorSettings;
@@ -143,6 +145,7 @@ public class RobotConfig {
 
     DriverControls.setupPitControls();
     DriverControls.setupElevatorSmartDashboardControl(elevator);
+    DriverControls.setupSmartDashboardVoltageControl((SubsystemBase) arm, (Motor) arm);
 
     assistCommand = new AssistiveInformationCommand(drive, driverSettings);
 
@@ -234,9 +237,9 @@ public class RobotConfig {
     armSettings.maxVelocityInDegreesPerSecond =
         Double.parseDouble(
             robotProperties.getProperty(armSettingsPrefix + ".maxVelocityInDegreesPerSecond"));
-        armSettings.targetAngleToleranceInDegrees =
-        Double.parseDouble(
-            robotProperties.getProperty(armSettingsPrefix + ".targetAngleToleranceInDegrees"));
+        // armSettings.targetAngleToleranceInDegrees =
+        // Double.parseDouble(
+        //     robotProperties.getProperty(armSettingsPrefix + ".targetAngleToleranceInDegrees"));
     armSettings.moiKgMetersSquared =
         Double.parseDouble(
             robotProperties.getProperty(armSettingsPrefix + ".maxAccelerationInDegreesPerSecondSquared"));
