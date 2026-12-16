@@ -141,12 +141,14 @@ public class RobotConfig {
       DriverControls.setupMainController(
           drive,
           elevator,
+          arm,
           mainController,
           driverSettings);
     }
 
     DriverControls.setupPitControls();
     DriverControls.setupElevatorSmartDashboardControl(elevator);
+    DriverControls.setupArmSmartDashboardControl(arm);
 
     assistCommand = new AssistiveInformationCommand(drive, driverSettings);
 

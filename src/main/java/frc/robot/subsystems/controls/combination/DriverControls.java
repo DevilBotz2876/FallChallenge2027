@@ -128,6 +128,7 @@ public class DriverControls {
   public static void setupMainController(
       Drive drive,
       Elevator elevator,
+      Arm arm,
       CommandXboxController controller,
       DriverControlsSettings settings) {
 
@@ -135,8 +136,17 @@ public class DriverControls {
     Command elevatorVoltageMinus = new MotorRunVoltageCommand((Motor) elevator, () -> -1.0);
     Command elevatorVoltagePlus = new MotorRunVoltageCommand((Motor) elevator, () -> 1.0);
 
+    Command stopArm = new MotorRunVoltageCommand((Motor) arm, () -> 0.0);
+    Command armVoltageMinus = new MotorRunVoltageCommand((Motor) arm, () -> -1.0);
+    Command armVoltagePlus = new MotorRunVoltageCommand((Motor) arm, () -> 1.0);
+
+
     controller.pov(90).whileTrue(elevatorVoltagePlus).onFalse(stopElevator);
     controller.pov(270).whileTrue(elevatorVoltageMinus).onFalse(stopElevator);
+
+    controller.pov(90).whileTrue(armVoltagePlus).onFalse(stopArm);
+    controller.pov(270).whileTrue(armVoltageMinus).onFalse(stopArm);
+
 
     // unclear if this works
     // Trigger launchShooterRPMChanged =
@@ -275,6 +285,12 @@ public class DriverControls {
     SubsystemBase elevatorSubsystem = (SubsystemBase) elevator;
     setupMotorSmartDashboardControl(elevatorSubsystem, (Motor) elevator);
     setupSmartDashboardVoltageControl(elevatorSubsystem, (Motor) elevator);
+  }
+
+  public static void setupArmSmartDashboardControl(Arm arm) {
+    SubsystemBase armSubsystem = (SubsystemBase) arm;
+    setupMotorSmartDashboardControl(armSubsystem, (Motor) arm);
+    setupSmartDashboardVoltageControl(armSubsystem, (Motor) arm);
   }
 
   private static void setupMotorSmartDashboardControl(SubsystemBase motorSubsystem, Motor motor) {
