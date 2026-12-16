@@ -43,22 +43,22 @@ public class ArmControls {
         subsystem.getName() + "/Commands/Auto Calibrate Arm", autoCalibrateCommand);
 
     SmartDashboard.putData(
-        subsystem.getName() + "/Commands/Elevator To -60 deg\"",
+        subsystem.getName() + "/Commands/Arm To -60 deg\"",
         new ArmToPosition(arm, () -> -60));
     SmartDashboard.putData(
-        subsystem.getName() + "/Commands/Elevator To -30 deg\"",
+        subsystem.getName() + "/Commands/Arm To -30 deg\"",
         new ArmToPosition(arm, () -> -30));
     SmartDashboard.putData(
-        subsystem.getName() + "/Commands/Elevator To 0 deg\"",
+        subsystem.getName() + "/Commands/Arm To 0 deg\"",
         new ArmToPosition(arm, () -> 0));
     SmartDashboard.putData(
-        subsystem.getName() + "/Commands/Elevator To 30 deg\"",
+        subsystem.getName() + "/Commands/Arm To 30 deg\"",
         new ArmToPosition(arm, () -> 30));
     SmartDashboard.putData(
-        subsystem.getName() + "/Commands/Elevator To 60 deg\"",
+        subsystem.getName() + "/Commands/Arm To 60 deg\"",
         new ArmToPosition(arm, () -> 60));
     SmartDashboard.putData(
-        subsystem.getName() + "/Commands/Elevator To 90 deg\"",
+        subsystem.getName() + "/Commands/Arm To 90 deg\"",
         new ArmToPosition(arm, () -> 90));
 
     SmartDashboard.putNumber(

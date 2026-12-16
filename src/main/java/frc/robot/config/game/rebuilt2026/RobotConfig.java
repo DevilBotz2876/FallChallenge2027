@@ -131,6 +131,7 @@ public class RobotConfig {
         DriverControlsSettings.getDriverControlsSettings(properties);
     DriveControls.setupController(drive, mainController);
 
+    ArmControls.setupController(arm, mainController);
     ElevatorControls.setupController(elevator, mainController);
 
     if (Boolean.parseBoolean(properties.getProperty("robot.isDefenseBot", "false"))) {
