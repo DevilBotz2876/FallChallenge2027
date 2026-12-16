@@ -338,9 +338,9 @@ public class RobotConfig {
             new MotorIOElevatorStub(IOSettings, elevatorSettings), name, elevatorSettings);
     }
   }
-  private ArmMotorSubsystem createArm(Properties, robotProperties, String name) {
+  private ArmMotorSubsystem createArm(Properties robotProperties, String name) {
     ArmSettings armSettings = new ArmSettings();
-    String ArmSettingsPrefix = name + ".armSettings";
+    String armSettingsPrefix = name + ".armSettings";
     armSettings.color = 
      new Color8Bit(
             Integer.parseInt(robotProperties.getProperty(armSettingsPrefix + ".color.red")),
@@ -360,7 +360,7 @@ public class RobotConfig {
     armSettings.maxVelocityInDegreesPerSecond =
         Double.parseDouble(
             robotProperties.getProperty(armSettingsPrefix + ".maxVelocityInDegreesPerSecond"));
-    armSettings.maxAccelerationInMetersPerSecondSquared =
+    armSettings.maxAccelerationInDegreesPerSecondSquared =
         Double.parseDouble(
             robotProperties.getProperty(
                 armSettingsPrefix + ".maxAccelerationInMetersPerSecondSquared"));
@@ -382,7 +382,7 @@ public class RobotConfig {
     armSettings.simulateGravity =
         Boolean.parseBoolean(
             robotProperties.getProperty(armSettingsPrefix + ".simulateGravity"));
-    elevatorSettings.carriageMassKg =
+    armSettings.carriageMassKg =
         Double.parseDouble(robotProperties.getProperty(armSettingsPrefix + ".carriageMassKg"));
 
     MotorIOBaseSettings IOSettings = getMotorIOBaseSettings(robotProperties, name);
@@ -401,10 +401,10 @@ public class RobotConfig {
       case "sim":
       default:
         return new ArmMotorSubsystem(
-            new MotorIOElevatorStub(IOSettings, armSettings), name, armSettings);
+            new MotorIOArmStub(IOSettings, armSettings), name, armSettings);
 
+    }
   }
-
   private MotorIOBaseSettings getMotorIOBaseSettings(Properties robotProperties, String name) {
     MotorIOBaseSettings IOSettings = new MotorIOBaseSettings();
     String IOSettingsPrefix = name + ".IOSettings";

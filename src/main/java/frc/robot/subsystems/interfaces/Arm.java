@@ -14,8 +14,12 @@ public interface Arm {
     public double angleSetpointTolerance;
     public double startingAngleInRadians;
     public double moiKgMetersSquared;
+    public double maxVelocityInDegreesPerSecond;
+    public double maxAccelerationInDegreesPerSecondSquared;
+    public double carriageMassKg;
     public DCMotor motor = DCMotor.getNEO(1);
 public ArmFeedforward feedforward = new ArmFeedforward(angleSetpointTolerance, moiKgMetersSquared, SimpleMotorFeedforward);
+public boolean simulateGravity;
     // Sim stuff goes here 
 public Color8Bit color = new Color8Bit(Color.kRed);
   } 
