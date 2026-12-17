@@ -18,7 +18,7 @@ public class MotorIOArmStub extends MotorIOBase {
                 armSettings.motor,
                 armSettings.moiKgMetersSquared,
                 motorSettings.motor.gearing),
-            armSettings.motor, motorSettings.motor.gearing, armSettings.armLength, armSettings.minAngleInRadians, armSettings.maxAngleInRadians, false, armSettings.startingAngleInRadians, null);
+            armSettings.motor, motorSettings.motor.gearing, armSettings.armLength, armSettings.minAngleInDegrees, armSettings.maxAngleInDegrees, false, armSettings.startingAngleInRadians, null);
     
   }
 

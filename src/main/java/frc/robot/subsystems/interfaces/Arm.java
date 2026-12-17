@@ -9,8 +9,8 @@ public interface Arm {
   public static class ArmSettings {
     public double SimpleMotorFeedforward;
     public double armLength;
-    public double minAngleInRadians;
-    public double maxAngleInRadians;
+    public double minAngleInDegrees;
+    public double maxAngleInDegrees;
     public double angleSetpointTolerance;
     public double startingAngleInRadians;
     public double moiKgMetersSquared;
