@@ -347,16 +347,16 @@ public class RobotConfig {
             Integer.parseInt(robotProperties.getProperty(armSettingsPrefix + ".color.green")),
             Integer.parseInt(robotProperties.getProperty(armSettingsPrefix + ".color.blue")));
 
-    armSettings.minAngleInRadians =
+    armSettings.minAngleInDegrees =
 
     Double.parseDouble(
-            robotProperties.getProperty(armSettingsPrefix + ".minAngleInRadians"));
-    armSettings.maxAngleInRadians =
+            robotProperties.getProperty(armSettingsPrefix + ".minAngleInDegrees"));
+    armSettings.maxAngleInDegrees =
         Double.parseDouble(
-            robotProperties.getProperty(armSettingsPrefix + ".maxAngleInRadians"));
+            robotProperties.getProperty(armSettingsPrefix + ".maxAngleInDegrees"));
     armSettings.startingAngleInRadians =
         Double.parseDouble(
-            robotProperties.getProperty(armSettingsPrefix + ".startingAngleInRadians"));
+            robotProperties.getProperty(armSettingsPrefix + ".startingAngleInDegrees"));
     armSettings.maxVelocityInDegreesPerSecond =
         Double.parseDouble(
             robotProperties.getProperty(armSettingsPrefix + ".maxVelocityInDegreesPerSecond"));
