@@ -39,7 +39,7 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
     //         settings.maxAngleInRadians,
     //         settings.maxAccelerationInRadiansPerSecondSquared));
 
-    double sim2dSize = settings.maxAngleInRadians * 64;
+    double sim2dSize = settings.maxAngleInDegrees * 64;
     mech2d = new Mechanism2d(sim2dSize, sim2dSize);
 
     MechanismRoot2d armBaseRoot = mech2d.getRoot(getName() + "Base Root", sim2dSize / 2, 0);
@@ -47,18 +47,18 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
     armBaseRoot.append(
         new MechanismLigament2d(
             getName() + "Base",
-            Math.max(2, settings.minAngleInRadians * 64),
+            Math.max(2, settings.minAngleInDegrees * 64),
             90,
             sim2dSize / 4,
             new Color8Bit(Color.kOrange)));
 
     MechanismRoot2d armSegmentRoot =
-        mech2d.getRoot(getName() + "Segment Root", sim2dSize / 2, settings.minAngleInRadians * 64);
+        mech2d.getRoot(getName() + "Segment Root", sim2dSize / 2, settings.minAngleInDegrees * 64);
     armSegment =
         armSegmentRoot.append(
             new MechanismLigament2d(
                 getName() + "Segment 0",
-                Math.max(2, settings.minAngleInRadians * 64),
+                Math.max(2, settings.minAngleInDegrees * 64),
                 90,
                 sim2dSize / 8,
                 settings.color));
@@ -122,12 +122,12 @@ public class ArmMotorSubsystem extends MotorSubsystem implements Arm {
 
   @Override
   public boolean isAtMaxLimit() {
-    return (getTargetAngle() >= settings.maxAngleInRadians);
+    return (getTargetAngle() >= settings.maxAngleInDegrees);
   }
 
   @Override
   public boolean isAtMinLimit() {
-    return (getTargetAngle() <= settings.minAngleInRadians);
+    return (getTargetAngle() <= settings.minAngleInDegrees);
   }
 
   @Override
