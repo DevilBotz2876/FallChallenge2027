@@ -98,7 +98,7 @@ public class RobotConfig {
     }
 
     elevator = createElevator(robotProperties, "elevator");
-    //arm = createArm(robotProperties, "arm"); do this later!
+    arm = createArm(robotProperties, "arm");
 
     vision = createVisionSubsystem(robotProperties);
     properties = robotProperties;
