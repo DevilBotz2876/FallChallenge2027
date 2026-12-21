@@ -233,16 +233,27 @@ public class RobotConfig {
             Integer.parseInt(robotProperties.getProperty(armSettingsPrefix + ".color.red")),
             Integer.parseInt(robotProperties.getProperty(armSettingsPrefix + ".color.green")),
             Integer.parseInt(robotProperties.getProperty(armSettingsPrefix + ".color.blue")));
-    
+    armSettings.minAngleInDegrees = 
+        Double.parseDouble(
+            robotProperties.getProperty(armSettingsPrefix + ".minAngleInDegrees"));
+    armSettings.maxAngleInDegrees = 
+        Double.parseDouble(
+            robotProperties.getProperty(armSettingsPrefix + ".maxAngleInDegrees"));       
+    armSettings.startingAngleInDegrees = 
+        Double.parseDouble(
+        robotProperties.getProperty(armSettingsPrefix + ".startingAngleInDegrees"));
     armSettings.maxVelocityInDegreesPerSecond =
         Double.parseDouble(
             robotProperties.getProperty(armSettingsPrefix + ".maxVelocityInDegreesPerSecond"));
         // armSettings.targetAngleToleranceInDegrees =
         // Double.parseDouble(
         //     robotProperties.getProperty(armSettingsPrefix + ".targetAngleToleranceInDegrees"));
-    armSettings.moiKgMetersSquared =
+    armSettings.maxAccelerationInDegreesPerSecondSquared = 
         Double.parseDouble(
-            robotProperties.getProperty(armSettingsPrefix + ".maxAccelerationInDegreesPerSecondSquared"));
+        robotProperties.getProperty(armSettingsPrefix + ".maxAccelerationInDegreesPerSecondSquared"));
+    // armSettings.moiKgMetersSquared =
+    //     Double.parseDouble(
+    //         robotProperties.getProperty(armSettingsPrefix + ".maxAccelerationInDegreesPerSecondSquared"));
 
     armSettings.feedforward =
         new ArmFeedforward(
@@ -251,11 +262,17 @@ public class RobotConfig {
             Double.parseDouble(
                 robotProperties.getProperty(armSettingsPrefix + ".feedforward.kv")),
             Double.parseDouble(
+                robotProperties.getProperty(armSettingsPrefix + ".feedforward.kg")),
+            Double.parseDouble(
                 robotProperties.getProperty(armSettingsPrefix + ".feedforward.ka", "0.0")));
 
     armSettings.motor =
         getDCMotor(robotProperties.getProperty(armSettingsPrefix + ".DCMotor"));
-
+    armSettings.simulateGravity = 
+        Boolean.parseBoolean(
+            robotProperties.getProperty(armSettingsPrefix + ".simulateGravity"));
+    armSettings.armMassInKg =
+        Double.parseDouble(robotProperties.getProperty(armSettingsPrefix + ".armMassInKg"));
     MotorIOBaseSettings IOSettings = getMotorIOBaseSettings(robotProperties, name);
 
     switch (robotProperties.getProperty(name + ".motor.motorController")) {

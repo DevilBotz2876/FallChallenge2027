@@ -29,9 +29,9 @@ public class ArmControls {
             arm,
             () -> {
               if (controller.pov(0).getAsBoolean()) {
-                return 0.1;
+                return 10.0;
               } else if (controller.pov(180).getAsBoolean()) {
-                return -0.1;
+                return -10.0;
               }
               return 0.0;
             }));
